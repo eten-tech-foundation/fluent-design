@@ -76,6 +76,35 @@
 
     .empty-state { padding: 40px 16px; text-align: center; color: var(--muted-foreground); font-size: 14px; }
 
+    /* ── Org Tabs (WSA, #566) ── */
+    .org-tabs {
+      display: flex;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .org-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      padding: 8px 4px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--font);
+      color: var(--muted-foreground);
+      cursor: pointer;
+    }
+    .org-tab:hover { color: var(--foreground); }
+    .org-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Projects Tab (WSA, #566) ── */
+    #projects-tbody tr { cursor: pointer; }
+    #projects-tbody tr:hover { background: var(--muted); }
+    .progress { width: 160px; height: 10px; background: #C4CAD6; border-radius: 99px; overflow: hidden; display: flex; }
+
     /* ── Dialog ── */
     .dialog-backdrop {
       display: none;
@@ -206,8 +235,15 @@
       <a class="back-btn" href="organizations.html" title="Back to Organizations">&#8249;</a>
       <h1 class="page-title">BCS</h1>
     </div>
-    <p class="page-meta" id="org-meta">4 members · 1 Org Manager</p>
+    <p class="page-meta" id="org-meta">4 members · 1 Org Manager · 3 projects</p>
 
+    <!-- Org Tabs (WSA, #566): Members (default) and Projects -->
+    <div class="org-tabs" role="tablist">
+      <button class="org-tab active" role="tab" data-tab="members">Members</button>
+      <button class="org-tab" role="tab" data-tab="projects">Projects</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-members" role="tabpanel">
     <div class="section-header">
       <span class="section-title">Members</span>
       <button class="btn-add-org-manager" id="open-invite-org-manager">
@@ -235,6 +271,45 @@
       </table>
       <div class="empty-state" id="members-empty" style="display:none">
         This organization has no members yet. Invite an Org Manager to get started.
+      </div>
+    </div>
+    </div>
+
+    <!-- Projects Tab (WSA, #566): read-through list, no Create Project for Super Admins -->
+    <div class="tab-panel" id="panel-projects" role="tabpanel">
+      <div class="section-header">
+        <span class="section-title">Projects</span>
+      </div>
+      <div class="table-wrap">
+        <table id="projects-table">
+          <thead>
+            <tr>
+              <th>Project Name</th>
+              <th>Source Language</th>
+              <th>Target Language</th>
+              <th>Source Bible</th>
+              <th>Milestones</th>
+              <th>Overall Progress</th>
+            </tr>
+          </thead>
+          <tbody id="projects-tbody">
+            <tr onclick="window.location='view-project.html'">
+              <td>Kachi Koli NT</td><td>Gujarati</td><td>Kachi Koli</td><td>IRV Gujarati</td><td>2</td>
+              <td><div class="progress"><div class="p-complete" style="width:38%"></div><div class="p-advanced" style="width:12%"></div><div class="p-peer" style="width:6%"></div></div></td>
+            </tr>
+            <tr onclick="window.location='view-project.html'">
+              <td>Kukna NT</td><td>Gujarati</td><td>Kukna</td><td>IRV Gujarati</td><td>1</td>
+              <td><div class="progress"><div class="p-complete" style="width:52%"></div><div class="p-advanced" style="width:10%"></div><div class="p-peer" style="width:4%"></div></div></td>
+            </tr>
+            <tr onclick="window.location='view-project.html'">
+              <td>Varli NT</td><td>Marathi</td><td>Varli Davri</td><td>IRV Marathi</td><td>1</td>
+              <td><div class="progress"><div class="p-complete" style="width:14%"></div><div class="p-peer" style="width:8%"></div></div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-state" id="projects-empty" style="display:none">
+          This organization has no projects yet.
+        </div>
       </div>
     </div>
   </main>
@@ -341,13 +416,34 @@
     // Deep-linking to ?modal=add opens the dialog on mount — this is the
     // state right after "Create Organization" hands off from the list page,
     // when the new org has no members yet.
+    // ── Org Tabs (WSA, #566) ──
+    // The active tab lives in ?tab= (replaceState) so Back from a project
+    // returns here on the Projects tab.
+    function showTab(name) {
+      document.querySelectorAll('.org-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+      const url = new URL(window.location.href);
+      if (name === 'members') url.searchParams.delete('tab'); else url.searchParams.set('tab', name);
+      history.replaceState(null, '', url);
+    }
+    document.querySelectorAll('.org-tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+
+    // Remember the org page so view-project.html's back button returns here.
+    document.querySelectorAll('#projects-tbody tr').forEach(tr => tr.addEventListener('click', () => {
+      sessionStorage.setItem('fluent_sa_org_return', 'organization-detail.html?tab=projects');
+    }, true));
+
     document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'projects') showTab('projects');
       if (params.get('modal') === 'add') {
         document.getElementById('members-tbody').innerHTML = '';
         document.getElementById('members-table').style.display = 'none';
         document.getElementById('members-empty').style.display = 'block';
-        document.getElementById('org-meta').textContent = '0 members · 0 Org Managers';
+        document.getElementById('projects-tbody').innerHTML = '';
+        document.getElementById('projects-table').style.display = 'none';
+        document.getElementById('projects-empty').style.display = 'block';
+        document.getElementById('org-meta').textContent = '0 members · 0 Org Managers · 0 projects';
         openDialog();
       }
     });

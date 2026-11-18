@@ -658,6 +658,13 @@
     <script>
       (function () {
         const role = localStorage.getItem('fluent_current_role');
+        // Super Admin (WSA, #566): back returns to the org page on its Projects tab; full Org Manager actions stay visible
+        if (role === 'super-user') {
+          const back = document.querySelector('.back-btn');
+          back.href = sessionStorage.getItem('fluent_sa_org_return') || 'organization-detail.html?tab=projects';
+          back.title = 'Back to Organization';
+          return;
+        }
         if (role !== 'translator' && role !== 'observer') return;
         const back = document.querySelector('.back-btn');
         back.href = role === 'observer' ? 'observer-dashboard.html' : 'project-list-translator.html';
