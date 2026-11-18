@@ -1484,7 +1484,10 @@
       transition: outline-color 0.1s, background 0.1s;
     }
     .chapter-block:hover { outline-color: var(--border); }
-    .chapter-block:focus { outline-color: var(--primary); background: rgba(37,99,235,0.03); }
+    .chapter-block:focus { outline-color: var(--border); }
+    /* ── Chapter active verse (verse containing the cursor; also the comment target) ── */
+    .ch-verse { border-radius: 3px; outline: 1.5px solid transparent; outline-offset: 1px; transition: outline-color 0.1s; }
+    .ch-verse.active { outline-color: var(--primary); background: rgba(37,99,235,0.04); }
     .chapter-block[data-type="s1"],
     .chapter-block[data-type="s2"],
     .chapter-block[data-type="s3"],
@@ -2788,6 +2791,7 @@
             + '<span style="flex-shrink:0">' + p.label + '</span>'
             + pericopeTargetAudioHTML(pi)
             + (pericopeTakeCount(pi) > 1 ? pericopeTakesBadgeHTML(pi) : '')
+            + (isPending ? '' : cmtPericopeControlsHTML(pi))
             + '</div>';
         rangeRow.innerHTML = srcRangeCell + targetRangeCell;
         block.appendChild(rangeRow);
@@ -2874,7 +2878,9 @@
               var numEl = document.createElement('span');
               numEl.className = 'verse-num';
               numEl.textContent = n;
+              numEl.dataset.cmtV = n;
               para.appendChild(numEl);
+              numEl.insertAdjacentHTML('afterend', cmtVerseBadgeHTML(n));
               para.appendChild(document.createTextNode((translations[n] || '') + ' '));
             });
             draftCard.appendChild(para);
@@ -2890,7 +2896,9 @@
               numEl.className = 'verse-num';
               numEl.contentEditable = 'false';
               numEl.textContent = n;
+              numEl.dataset.cmtV = n;
               rte.appendChild(numEl);
+              numEl.insertAdjacentHTML('afterend', cmtVerseBadgeHTML(n));
               var liveVal = translations[n + '__live'];
               var savedVal = translations[n] || '';
               var existing = liveVal !== undefined ? liveVal : savedVal;
@@ -2925,6 +2933,7 @@
       });
 
       updateProgress();
+      cmtOnPericopesRendered();
 
       requestAnimationFrame(function() {
         var rte = document.getElementById('pericope-rte');
@@ -2943,6 +2952,8 @@
           if (currentVerse !== null) { translations[currentVerse] = currentText.trim(); delete translations[currentVerse + '__live']; }
           currentVerse = parseInt(node.textContent);
           currentText = '';
+        } else if (node.nodeType === Node.ELEMENT_NODE && node.classList.contains('cmt-vbadge')) {
+          // comment badge: display only, not draft text
         } else {
           currentText += node.textContent;
         }
@@ -4463,6 +4474,7 @@
 
     window.addEventListener('resize', function() {
       document.querySelectorAll('.translation-input').forEach(autoResize);
+      if (viewMode === 'chapter') chPositionAdd();
     });
 
     // ── Chapter view ──────────────────────────────────────────────────────────
@@ -4541,13 +4553,19 @@
           tgtEl.textContent = block.heading || '';
         } else {
           block.verses.forEach(function(n) {
+            var verseSpan = document.createElement('span');
+            verseSpan.className = 'ch-verse';
+            verseSpan.dataset.v = n;
             var numSpan = document.createElement('span');
             numSpan.className = 'vnum';
             numSpan.contentEditable = 'false';
             numSpan.textContent = n;
-            tgtEl.appendChild(numSpan);
+            numSpan.dataset.cmtV = n;
+            verseSpan.appendChild(numSpan);
+            verseSpan.insertAdjacentHTML('beforeend', cmtVerseBadgeHTML(n));
             var txt = translations[n] || '';
-            tgtEl.appendChild(document.createTextNode(txt ? txt + ' ' : ''));
+            verseSpan.appendChild(document.createTextNode(txt ? txt + ' ' : ''));
+            tgtEl.appendChild(verseSpan);
           });
         }
 
@@ -4556,16 +4574,81 @@
           updateFormatBar();
         });
         tgtEl.addEventListener('keydown', function(e) { handleChapterKeydown(e, tgtEl); });
-        tgtEl.addEventListener('input', function() { updateProgress(); triggerAutoSave(); });
+        tgtEl.addEventListener('input', function() { updateProgress(); triggerAutoSave(); chPositionAdd(); });
         tgtCol.appendChild(tgtEl);
       });
 
-      // Focus first content block
-      var firstContent = tgtCol.querySelector('.chapter-block[data-type="p"],.chapter-block[data-type="q1"],.chapter-block[data-type="q2"]');
-      if (firstContent) {
-        requestAnimationFrame(function() { firstContent.focus(); });
-      }
+      // Add comment control, pinned to the active verse by chPositionAdd
+      var addEl = document.createElement('div');
+      addEl.id = 'ch-cmt-add';
+      addEl.className = 'cmt-ch-add';
+      tgtCol.appendChild(addEl);
+
+      // Put the cursor in the current verse and make it the active verse
+      chActiveVerse = null;
+      requestAnimationFrame(function() {
+        var verseEl = tgtCol.querySelector('.ch-verse[data-v="' + activeVerse + '"]') || tgtCol.querySelector('.ch-verse');
+        if (!verseEl) return;
+        verseEl.closest('.chapter-block').focus();
+        var range = document.createRange();
+        range.selectNodeContents(verseEl);
+        range.collapse(false);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        chSetActiveVerse(+verseEl.dataset.v);
+      });
     }
+
+    // ── Chapter active verse ──────────────────────────────────────────────────
+    // The verse containing the cursor is outlined and is the Comments tab target.
+
+    var chActiveVerse = null;
+
+    function chSetActiveVerse(n, scroll) {
+      var col = document.getElementById('chapter-tgt-col');
+      var el = col && col.querySelector('.ch-verse[data-v="' + n + '"]');
+      if (!el) return;
+      col.querySelectorAll('.ch-verse.active').forEach(function(v) { v.classList.remove('active'); });
+      el.classList.add('active');
+      chActiveVerse = n;
+      chPositionAdd();
+      if (scroll) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      cmtOnChapterVerse(n);
+    }
+
+    // Right edge of the active verse's outline, on its first line
+    function chPositionAdd() {
+      var col = document.getElementById('chapter-tgt-col');
+      var addEl = document.getElementById('ch-cmt-add');
+      if (!col || !addEl) return;
+      var el = chActiveVerse ? col.querySelector('.ch-verse.active') : null;
+      var rects = el ? el.getClientRects() : [];
+      if (!rects.length) { addEl.style.display = 'none'; return; }
+      var colRect = col.getBoundingClientRect(), first = rects[0];
+      var right = first.right;
+      for (var i = 0; i < rects.length; i++) right = Math.max(right, rects[i].right);
+      addEl.innerHTML = cmtAddControlHTML(chActiveVerse);
+      addEl.style.display = '';
+      addEl.style.top  = (first.top - colRect.top + (first.height - 30) / 2) + 'px';
+      addEl.style.left = Math.min(right - colRect.left + 6, colRect.width - 32) + 'px';
+    }
+
+    document.addEventListener('selectionchange', function() {
+      if (viewMode !== 'chapter') return;
+      var sel = window.getSelection();
+      if (!sel.rangeCount || !sel.anchorNode) return;
+      var node = sel.anchorNode;
+      var el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      if (!el || !el.closest('#chapter-tgt-col')) return;
+      var verseEl = el.closest('.ch-verse');
+      if (!verseEl && el.classList.contains('chapter-block')) {
+        // Cursor sits between verse spans: use the neighboring verse
+        var child = el.childNodes[sel.anchorOffset] || el.childNodes[sel.anchorOffset - 1];
+        verseEl = child && child.nodeType === Node.ELEMENT_NODE ? child.closest('.ch-verse') : null;
+      }
+      if (verseEl && +verseEl.dataset.v !== chActiveVerse) chSetActiveVerse(+verseEl.dataset.v);
+    });
 
     function handleChapterKeydown(e, blockEl) {
       if (e.key === 'Enter' && !e.shiftKey) {

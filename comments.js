@@ -16,7 +16,6 @@
     'message-square':      '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
     'message-square-plus': '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M12 8v6"/><path d="M9 11h6"/>',
     'x':                   '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-    'unlink':              '<path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"/><line x1="8" x2="8" y1="2" y2="5"/><line x1="2" x2="5" y1="8" y2="8"/><line x1="16" x2="16" y1="19" y2="22"/><line x1="19" x2="22" y1="16" y2="16"/>',
     'lock':                '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     'check':               '<path d="M20 6 9 17l-5-5"/>',
     'check-check':         '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
@@ -145,7 +144,7 @@
     .cmt-time { cursor: default; }
     .cmt-spacer { flex: 1; }
     .cmt-text { font-size: 14px; line-height: 1.5; color: var(--foreground); white-space: pre-wrap; overflow-wrap: anywhere; }
-    .cmt-unlinked {
+    .cmt-tag {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 1px 8px; border: 1px solid var(--border); border-radius: 999px;
       font-size: 12px; font-weight: 600; color: var(--muted-foreground);
@@ -203,7 +202,7 @@
     .cmt-composer .btn-primary { align-self: flex-end; }
     .cmt-textarea {
       width: 100%; box-sizing: border-box; resize: none; outline: none;
-      min-height: 40px; max-height: 142px; overflow-y: auto;
+      min-height: 42px; max-height: 142px; overflow-y: hidden;
       padding: 9px 12px; line-height: 20px;
       border: 2px solid var(--border); border-radius: var(--radius-lg);
       background: var(--background); color: var(--foreground);
@@ -211,6 +210,11 @@
       transition: border-color 0.15s;
     }
     .cmt-textarea:focus { border-color: var(--primary); }
+    /* Scrollbar only past six lines (autoGrow sets .scroll), inset so it clears the rounded corners */
+    .cmt-textarea.scroll { overflow-y: auto; scrollbar-width: thin; }
+    .cmt-textarea::-webkit-scrollbar { width: 8px; }
+    .cmt-textarea::-webkit-scrollbar-track { background: transparent; margin: 10px 0; }
+    .cmt-textarea::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; border: 2px solid var(--background); }
     .cmt-reply-box { display: flex; flex-direction: column; gap: 8px; }
     .cmt-actions { display: flex; gap: 8px; }
     .cmt-actions .btn-primary, .cmt-actions .btn-outline { height: 32px; font-size: 13px; }
@@ -263,6 +267,38 @@
       font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .cmt-btn-destructive:hover { filter: brightness(0.92); }
+
+    /* ── Long comments: clamp to 5 lines with Show more / Show less ── */
+    .cmt-text.clamped { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .cmt-more {
+      align-self: flex-start; padding: 0; border: none; background: none;
+      color: var(--primary); font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cmt-more:hover { text-decoration: underline; }
+
+    /* ── Inline verse badge (pericope draft text and chapter view, beside the verse number) ── */
+    .cmt-vbadge {
+      display: inline-flex; align-items: center; gap: 3px; vertical-align: 2px;
+      height: 18px; padding: 0 6px; margin: 0 5px 0 -1px;
+      border-radius: 999px; background: var(--accent); color: var(--primary);
+      font-family: var(--font); font-size: 11px; font-weight: 700; font-style: normal; line-height: 1;
+      cursor: pointer; user-select: none; -webkit-user-select: none;
+    }
+    .cmt-vbadge:hover { background: var(--popover); }
+
+    /* ── Pericope controls (draft-side range row; Add comment is hover-revealed) ── */
+    .cmt-pctl { margin-left: auto; display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; }
+    .cmt-pctl .cmt-ind, .cmt-pctl .cmt-add-group { position: static; }
+    .cmt-pctl .cmt-ind { height: 26px; }
+    .pericope-block:hover .cmt-pctl .cmt-add-group { opacity: 1; pointer-events: auto; }
+
+    /* ── Chapter view: Add comment pinned to the active verse's first line ── */
+    .chapter-tgt-col { position: relative; }
+    .cmt-ch-add { position: absolute; z-index: 3; }
+    .cmt-ch-add .cmt-add-group { position: static; opacity: 1; pointer-events: auto; }
+
+    /* ── Pericope composer: required verse dropdown ── */
+    .cmt-verse-select .res-select-btn.placeholder .res-select-label { color: var(--muted-foreground); }
   `;
 
   // ── People, stages, seed data ──────────────────────────────────────────────
@@ -295,13 +331,13 @@
       { id: 'c2', user: 'anita', ts: ago(60),  text: 'Good catch. I will try "produce" and check it with the community.' } ] },
     { id: 't2', stage: 'drafting', verse: 3, resolved: false, comments: [
       { id: 'c3', user: 'dev', ts: ago(5), audio: { dur: 14 } } ] },
-    { id: 't3', stage: 'drafting', verse: 3, resolved: false, unconnected: true, comments: [
+    { id: 't3', stage: 'drafting', verse: 3, resolved: false, comments: [
       { id: 'c4', user: 'rohan', ts: ago(1500), text: 'The closing quote does not match the opening quote in verse 2.' } ] },
     { id: 't4', stage: 'drafting', verse: 6, resolved: true, resolvedBy: 'anita', resolvedAt: ago(2880), comments: [
       { id: 'c5', user: 'anita', ts: ago(4320), text: 'Not sure "pleasant to look at" is the right sense here.' },
       { id: 'c6', user: 'rohan', ts: ago(4000), text: 'It reads fine to me.' } ] },
     { id: 't5', stage: 'drafting', verse: 8, resolved: false, comments: [
-      { id: 'c7', user: 'rohan', ts: ago(14400), text: 'Please confirm the name used for God matches the earlier chapters.' } ] },
+      { id: 'c7', user: 'rohan', ts: ago(14400), text: 'Please confirm the name used for God matches the earlier chapters.\n\nIn chapters 1 and 2 we used the same term throughout.\nHere it switches in the second half of the verse.\nIf that is intentional, add a translator note.\nIf not, match the earlier chapters.\nThe community check team will ask about it either way.' } ] },
     { id: 't6', stage: 'drafting', verse: 7, resolved: false, comments: [
       { id: 'c8',  user: 'dev',   ts: ago(30), text: 'This verse seems to be missing the part about covering themselves.' },
       { id: 'c9',  user: 'anita', ts: ago(20), text: 'That is in the second half of the verse.' },
@@ -323,6 +359,9 @@
   var open = false;              // true while the Comments tab is selected
   var mode = 'verse';            // 'verse' | 'chapter'
   var commentVerse = 8;
+  var commentPericope = 0;       // pericope mode: index into drafting.html PERICOPES
+  var targetVerse = null;        // pericope mode: verse picked in the composer dropdown
+  var expanded = {};             // comment id → true while "Show more" is expanded
   var statusFilter = 'open';     // 'open' | 'resolved'
   var mineFilter = false;
   var showResolved = false;
@@ -346,6 +385,17 @@
   function isReadOnly() { return viewStage !== currentStage; }
   function stageIndex(id) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].id === id) return i; return 0; }
   function stageName(id) { return STAGES[stageIndex(id)].name; }
+
+  // Drafting display mode ('verse' | 'pericope' | 'chapter') from drafting.html
+  function hostMode() { return (typeof viewMode !== 'undefined') ? viewMode : 'verse'; }
+  function pericopeScope() { return mode === 'verse' && hostMode() === 'pericope' && typeof PERICOPES !== 'undefined'; }
+  function pericopeVerses() { return PERICOPES[commentPericope].verses; }
+  function pericopeOf(n) {
+    for (var i = 0; i < PERICOPES.length; i++) if (PERICOPES[i].verses.indexOf(n) !== -1) return i;
+    return 0;
+  }
+  function pericopeRef() { var v = pericopeVerses(); return CHAPTER_REF + ':' + v[0] + '–' + v[v.length - 1]; }
+  var CARET_SVG = '<svg class="res-select-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
   // ── Time ───────────────────────────────────────────────────────────────────
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -404,6 +454,49 @@
     if (isPending) return '';
     return addControlHTML(n) + indicatorHTML(n);
   };
+  window.cmtAddControlHTML = addControlHTML;   // chapter view pins this to the active verse
+
+  // ── Inline verse badges (pericope draft text, chapter view) ────────────────
+  // Hosts tag each draft verse number with data-cmt-v and insert this right after it.
+  function verseBadgeHTML(n) {
+    var count = openThreadsFor(currentStage, n).length;
+    if (!count) return '';
+    return '<span class="cmt-vbadge" contenteditable="false" onmousedown="event.preventDefault()" onclick="cmtOpenVerseBadge(' + n + ', event)"'
+      + ' role="button" aria-label="' + count + ' open comment thread' + (count > 1 ? 's' : '') + ' on verse ' + n + '">'
+      + icon('message-square', 11) + count + '</span>';
+  }
+  window.cmtVerseBadgeHTML = verseBadgeHTML;
+  window.cmtOpenVerseBadge = function (n, ev) {
+    if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+    if (hostMode() === 'pericope') { cmtOpenPericope(pericopeOf(n), n, false); return; }
+    if (hostMode() === 'chapter' && typeof chSetActiveVerse === 'function') chSetActiveVerse(n);
+    cmtOpenVerse(n, false);
+  };
+
+  // ── Pericope draft hooks (called from drafting.html renderPericopes) ───────
+  function pericopeControlsInner(pi) {
+    var vs = PERICOPES[pi].verses;
+    var count = openThreadsFor(currentStage).filter(function (t) { return vs.indexOf(t.verse) !== -1; }).length;
+    return '<div class="cmt-add-group" onclick="event.stopPropagation()">'
+      + '<button class="cmt-add-btn" type="button" title="Add comment" aria-label="Add comment" onclick="cmtOpenPericope(' + pi + ', null, true, event)">'
+      + icon('message-square-plus', 13) + '</button></div>'
+      + (count ? '<button class="cmt-ind" type="button" onclick="cmtOpenPericope(' + pi + ', null, false, event)" aria-label="' + count + ' open comment thread' + (count > 1 ? 's' : '') + '">'
+        + icon('message-square', 15) + '<span>' + count + '</span></button>' : '');
+  }
+  window.cmtPericopeControlsHTML = function (pi) {
+    return '<div class="cmt-pctl" data-cmt-p="' + pi + '">' + pericopeControlsInner(pi) + '</div>';
+  };
+  window.cmtOnPericopesRendered = function () {
+    if (typeof activePericope !== 'undefined') commentPericope = activePericope;
+    targetVerse = null;
+    if (open && mode === 'verse') { showResolved = false; replyingTo = null; renderPane(); }
+  };
+
+  // ── Chapter view hook (drafting.html calls this when the active verse changes) ─
+  window.cmtOnChapterVerse = function (n) {
+    commentVerse = n;
+    if (open && mode === 'verse') { showResolved = false; replyingTo = null; renderPane(); }
+  };
 
   function refreshIndicators() {
     updateTabCount();
@@ -419,6 +512,13 @@
       var input = $('input-' + n);
       if (input && typeof autoResize === 'function') autoResize(input);
     }
+    document.querySelectorAll('.cmt-vbadge').forEach(function (b) { b.remove(); });
+    document.querySelectorAll('[data-cmt-v]').forEach(function (el) {
+      var html = verseBadgeHTML(+el.dataset.cmtV);
+      if (html) el.insertAdjacentHTML('afterend', html);
+    });
+    document.querySelectorAll('[data-cmt-p]').forEach(function (el) { el.innerHTML = pericopeControlsInner(+el.dataset.cmtP); });
+    if (typeof chPositionAdd === 'function') chPositionAdd();
   }
 
   window.cmtOnVersesRendered = function () {
@@ -445,6 +545,7 @@
       + '</div>'
       + '<div class="cmt-list" id="cmt-list"></div>'
       + '<div class="cmt-composer" id="cmt-composer">'
+      + '<div class="res-select-wrap cmt-verse-select" id="cmt-verse-select"></div>'
       + '<textarea class="cmt-textarea" id="cmt-input" rows="1" placeholder="Add a comment…" aria-label="Add a comment"></textarea>'
       + '<button class="btn-primary" type="button" id="cmt-post" data-act="post" disabled>Comment</button>'
       + '</div>';
@@ -453,7 +554,7 @@
     var input = $('cmt-input');
     input.addEventListener('input', function () {
       autoGrow(input);
-      $('cmt-post').disabled = !input.value.trim();
+      updatePostBtn();
     });
     pane.addEventListener('click', onPaneClick);
     pane.addEventListener('input', function (e) {
@@ -467,8 +568,12 @@
   }
 
   function autoGrow(el) {
+    // scrollHeight excludes the border; with border-box sizing it must be added back or the box is always 4px short
+    var border = el.offsetHeight - el.clientHeight;
     el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 142) + 'px';
+    var full = el.scrollHeight + border;
+    el.style.height = Math.min(full, 142) + 'px';
+    el.classList.toggle('scroll', full > 142);
   }
 
   // ── Tab selection ──────────────────────────────────────────────────────────
@@ -526,14 +631,25 @@
     openPanel('verse');
     if (focusComposer) setTimeout(function () { var i = $('cmt-input'); if (i) i.focus(); }, 0);
   };
+  // Pericope mode: verse (optional) preselects the composer dropdown; focusSelect focuses it.
+  window.cmtOpenPericope = function (pi, verse, focusSelect, ev) {
+    if (ev) ev.stopPropagation();
+    commentPericope = pi;
+    targetVerse = verse;
+    openPanel('verse');
+    if (focusSelect) setTimeout(function () { var b = document.querySelector('#cmt-verse-select .res-select-btn'); if (b) b.focus(); }, 0);
+  };
 
   // ── Render ─────────────────────────────────────────────────────────────────
   function renderPane() {
     if (!open) return;
     var chapterMode = mode === 'chapter';
-    $('cmt-ref').textContent = chapterMode ? CHAPTER_REF : CHAPTER_REF + ':' + commentVerse;
+    var pScope = pericopeScope();
+    $('cmt-ref').textContent = chapterMode ? CHAPTER_REF : pScope ? pericopeRef() : CHAPTER_REF + ':' + commentVerse;
 
     renderStageSelect();
+    var segVerse = document.querySelector('#comment-pane .cmt-seg [data-mode="verse"]');
+    segVerse.textContent = hostMode() === 'pericope' ? 'This pericope' : 'This verse';
     document.querySelectorAll('#comment-pane .cmt-seg button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.mode === mode);
     });
@@ -546,9 +662,12 @@
     var list = $('cmt-list');
     list.innerHTML = (isReadOnly()
       ? '<div class="cmt-readonly">' + icon('lock', 14) + '<span>Comments from ' + escHtml(stageName(viewStage)) + ' are read-only.</span></div>'
-      : '') + (chapterMode ? chapterListHTML() : verseListHTML());
+      : '') + (chapterMode ? chapterListHTML() : pScope ? pericopeListHTML() : verseListHTML());
+    measureClamps(list);
 
     $('cmt-composer').style.display = (!chapterMode && !isReadOnly()) ? 'flex' : 'none';
+    renderVerseSelect();
+    updatePostBtn();
 
     if (replyingTo) {
       var ri = $('cmt-reply-input');
@@ -573,25 +692,70 @@
     var cur = viewStage === currentStage ? stageName(viewStage) + ' (current)' : stageName(viewStage) + ' (' + commentCount(viewStage) + ')';
     wrap.innerHTML =
       '<button class="res-select-btn" type="button" data-act="stage-toggle" aria-label="Workflow stage">'
-      + '<span class="res-select-label">' + escHtml(cur) + '</span>'
-      + '<svg class="res-select-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
+      + '<span class="res-select-label">' + escHtml(cur) + '</span>' + CARET_SVG
       + '</button><div class="res-select-dropdown">' + opts + '</div>';
   }
 
+  // Pericope mode: required verse for a new top-level comment (does not filter the list)
+  function renderVerseSelect() {
+    var wrap = $('cmt-verse-select');
+    var show = pericopeScope();
+    wrap.style.display = show ? '' : 'none';
+    if (!show) { wrap.classList.remove('open'); return; }
+    var vs = pericopeVerses();
+    if (vs.indexOf(targetVerse) === -1) targetVerse = null;
+    var opts = vs.map(function (v) {
+      return '<div class="res-select-opt' + (v === targetVerse ? ' selected' : '') + '" data-tverse="' + v + '">Verse ' + v + '</div>';
+    }).join('');
+    wrap.innerHTML =
+      '<button class="res-select-btn' + (targetVerse ? '' : ' placeholder') + '" type="button" data-act="verse-toggle" aria-label="Verse for new comment">'
+      + '<span class="res-select-label">' + (targetVerse ? 'Verse ' + targetVerse : 'Select a verse') + '</span>' + CARET_SVG
+      + '</button><div class="res-select-dropdown">' + opts + '</div>';
+  }
+  function updatePostBtn() {
+    $('cmt-post').disabled = !$('cmt-input').value.trim() || (pericopeScope() && !targetVerse);
+  }
+
   function verseListHTML() {
-    var all = stageThreads(viewStage).filter(function (t) { return t.verse === commentVerse; });
+    return threadListHTML(stageThreads(viewStage).filter(function (t) { return t.verse === commentVerse; }),
+      'No comments on this verse yet.', false);
+  }
+  function pericopeListHTML() {
+    var vs = pericopeVerses();
+    return threadListHTML(stageThreads(viewStage).filter(function (t) { return vs.indexOf(t.verse) !== -1; }),
+      'No comments on this pericope yet.', true);
+  }
+  function threadListHTML(all, emptyMsg, grouped) {
     var openT = all.filter(function (t) { return !t.resolved; });
     var resolvedT = all.filter(function (t) { return t.resolved; });
-    var html = '';
-    if (!openT.length) html += '<div class="cmt-empty">No comments on this verse yet.</div>';
-    html += openT.map(threadHTML).join('');
+    var html = openT.length ? threadsHTML(openT, grouped) : '<div class="cmt-empty">' + emptyMsg + '</div>';
     if (resolvedT.length) {
       html += '<button class="cmt-toggle-resolved" type="button" data-act="toggle-resolved" aria-expanded="' + showResolved + '">'
         + icon(showResolved ? 'chevron-up' : 'chevron-down', 14)
         + (showResolved ? 'Hide resolved' : 'Show resolved (' + resolvedT.length + ')') + '</button>';
-      if (showResolved) html += resolvedT.map(threadHTML).join('');
+      if (showResolved) html += threadsHTML(resolvedT, grouped);
     }
     return html;
+  }
+  // grouped: one labeled group per verse, in verse order (pericope mode)
+  function threadsHTML(list, grouped) {
+    if (!grouped) return list.map(threadHTML).join('');
+    var html = '';
+    list.slice().sort(function (a, b) { return a.verse - b.verse || firstTs(a) - firstTs(b); }).forEach(function (t, i, arr) {
+      if (!i || arr[i - 1].verse !== t.verse) {
+        html += (i ? '</div>' : '') + '<div class="cmt-group"><div class="cmt-group-h">' + CHAPTER_REF + ':' + t.verse + '</div>';
+      }
+      html += threadHTML(t);
+    });
+    return html + '</div>';
+  }
+
+  // Show "Show more" only on text comments taller than 5 lines (14px × 1.5 line height)
+  function measureClamps(root) {
+    root.querySelectorAll('.cmt-text').forEach(function (el) {
+      var more = el.nextElementSibling;
+      if (more && more.classList.contains('cmt-more')) more.hidden = el.scrollHeight <= 5 * 21 + 2;
+    });
   }
 
   function audioHTML(c) {
@@ -630,10 +794,12 @@
       + '<span class="cmt-author">' + escHtml(u.name) + '</span>'
       + '<span class="cmt-role">' + escHtml(u.role) + '</span>'
       + '<span class="cmt-time" title="' + escHtml(fullDate(c.ts)) + '">' + relTime(c.ts) + '</span>'
-      + (isTop && t.unconnected ? '<span class="cmt-unlinked">' + icon('unlink', 12) + 'Unconnected</span>' : '')
+      + (isTop && !t.resolved && isReadOnly() ? '<span class="cmt-tag">Left open</span>' : '')
       + '<span class="cmt-spacer"></span>' + resolveBtn + menu
       + '</div>'
-      + (c.audio ? audioHTML(c) : '<div class="cmt-text">' + escHtml(c.text) + '</div>')
+      + (c.audio ? audioHTML(c)
+        : '<div class="cmt-text' + (expanded[c.id] ? '' : ' clamped') + '">' + escHtml(c.text) + '</div>'
+          + '<button class="cmt-more" type="button" data-act="more" data-cid="' + c.id + '" hidden>' + (expanded[c.id] ? 'Show less' : 'Show more') + '</button>')
       + '</div>';
   }
 
@@ -703,12 +869,17 @@
     if (!e.target.closest('#cmt-stage-select')) {
       var w = $('cmt-stage-select'); if (w) w.classList.remove('open');
     }
+    if (!e.target.closest('#cmt-verse-select')) {
+      var vw = $('cmt-verse-select'); if (vw) vw.classList.remove('open');
+    }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeMenus(); hideModal(); }
   });
 
   function onPaneClick(e) {
+    var verseOpt = e.target.closest('[data-tverse]');
+    if (verseOpt) { targetVerse = +verseOpt.dataset.tverse; renderVerseSelect(); updatePostBtn(); return; }
     var stageOpt = e.target.closest('[data-stage]');
     if (stageOpt) { viewStage = stageOpt.dataset.stage; showResolved = false; replyingTo = null; renderPane(); return; }
     var modeBtn = e.target.closest('[data-mode]');
@@ -731,6 +902,17 @@
         dd.style.top = (rect.bottom + 2) + 'px'; dd.style.left = rect.left + 'px'; dd.style.width = rect.width + 'px';
       }
     }
+    else if (act === 'verse-toggle') {
+      // The composer sits at the bottom of the pane, so this dropdown opens upward.
+      var vw = $('cmt-verse-select'), vOpen = vw.classList.contains('open');
+      vw.classList.toggle('open', !vOpen);
+      if (!vOpen) {
+        var vr = vw.getBoundingClientRect(), vd = vw.querySelector('.res-select-dropdown');
+        vd.style.top = 'auto'; vd.style.bottom = (window.innerHeight - vr.top + 2) + 'px';
+        vd.style.left = vr.left + 'px'; vd.style.width = vr.width + 'px';
+      }
+    }
+    else if (act === 'more') { expanded[btn.dataset.cid] = !expanded[btn.dataset.cid]; renderPane(); }
     else if (act === 'post') postComment();
     else if (act === 'reply') { replyingTo = t.id; replyDraft = ''; renderPane(); var ri = $('cmt-reply-input'); if (ri) ri.focus(); }
     else if (act === 'reply-cancel') { replyingTo = null; replyDraft = ''; renderPane(); }
@@ -748,10 +930,13 @@
   // ── Actions ────────────────────────────────────────────────────────────────
   function postComment() {
     var input = $('cmt-input'), text = input.value.trim();
-    if (!text || isReadOnly()) return;
-    threads.push({ id: nextId('t'), stage: currentStage, verse: commentVerse, resolved: false,
+    var verse = pericopeScope() ? targetVerse : commentVerse;
+    if (!text || !verse || isReadOnly()) return;
+    var id = nextId('t');
+    threads.push({ id: id, stage: currentStage, verse: verse, resolved: false,
       comments: [{ id: nextId('c'), user: me().id, ts: Date.now(), text: text }] });
-    input.value = ''; autoGrow(input); $('cmt-post').disabled = true;
+    input.value = ''; autoGrow(input);
+    flashThread = id;
     renderPane(); refreshIndicators();
     var list = $('cmt-list'); list.scrollTop = list.scrollHeight;
   }
@@ -787,7 +972,14 @@
     showResolved = t.resolved;
     replyingTo = null;
     flashThread = t.id;
-    if (typeof activeVerse !== 'undefined' && activeVerse !== t.verse && typeof activateVerse === 'function') {
+    var hm = hostMode();
+    if (hm === 'pericope' && typeof PERICOPES !== 'undefined') {
+      var pi = pericopeOf(t.verse);
+      if (activePericope !== pi && typeof activatePericope === 'function') activatePericope(pi);   // re-renders pericopes
+      commentPericope = pi;
+    } else if (hm === 'chapter') {
+      if (typeof chSetActiveVerse === 'function') chSetActiveVerse(t.verse, true);
+    } else if (typeof activeVerse !== 'undefined' && activeVerse !== t.verse && typeof activateVerse === 'function') {
       activateVerse(t.verse);        // re-renders verses; cmtOnVersesRendered refreshes the panel
     } else if (typeof scrollToActive === 'function') {
       scrollToActive();
@@ -864,7 +1056,7 @@
     if (!n) return false;
     showModal({
       titleIcon: 'triangle-alert', title: 'Open comments',
-      body: 'This chapter has ' + n + ' open comment' + (n === 1 ? '' : 's') + '. They will stay with ' + stageName(currentStage) + " and won't carry into the next stage.",
+      body: 'This chapter has ' + n + ' open comment' + (n === 1 ? '' : 's') + '. They will stay with ' + stageName(currentStage) + ", won't carry into the next stage, and can't be resolved after advancing.",
       cancel: 'Review comments', confirm: 'Advance anyway',
       onCancel: function () { openPanel('chapter'); },
       onConfirm: advance
