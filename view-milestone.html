@@ -280,23 +280,23 @@
         <h1 class="page-title">Kachi Koli - Gospels</h1>
       </div>
       <div class="page-header-actions">
-        <button class="btn-outline" onclick="openExportModal()">Export Milestone</button>
         <div class="dropdown-wrap" id="milestone-actions">
           <button class="dropdown-trigger" onclick="toggleMilestoneActions(event)">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
           </button>
           <div class="dropdown-menu" id="milestone-actions-menu">
-            <div class="dropdown-item" onclick="openManageBooksModal()">Manage Books</div>
-            <div class="dropdown-item" onclick="openBookMetadataModal()">Edit Book Metadata</div>
+            <div class="dropdown-item manager-only" onclick="openBookMetadataModal()">Edit Book Metadata</div>
+            <div class="dropdown-item manager-only" onclick="openManageBooksModal()">Manage Books</div>
+            <div class="dropdown-item" onclick="openExportModal()">Export Milestone</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Translator/Observer Projects (WPH, #595): Export Milestone stays, manager-only actions hidden -->
+    <!-- Translator/Observer Projects (WPH, #595, #542): overflow menu shows only Export Milestone; manager-only actions hidden -->
     <script>
       if (['translator', 'observer'].includes(localStorage.getItem('fluent_current_role'))) {
-        document.getElementById('milestone-actions').style.display = 'none';
+        document.querySelectorAll('#milestone-actions-menu .manager-only').forEach(el => el.style.display = 'none');
         const hideAssign = document.createElement('style');
         hideAssign.textContent = '#assign-btn, .chapter-table th:first-child, .chapter-table td:first-child { display: none; }';
         document.head.appendChild(hideAssign);
