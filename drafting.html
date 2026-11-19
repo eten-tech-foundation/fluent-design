@@ -1846,6 +1846,7 @@
         <button class="dev-trigger-btn" data-cmt-dev-role onclick="cmtDevCycleRole(this)">Comments: switch role</button>
         <button class="dev-trigger-btn" onclick="cmtDevToggleStage(this)">Comments: simulate Community Check stage</button>
         <button class="dev-trigger-btn" onclick="cmtDevIncoming()">Comments: add comment from another user</button>
+        <button class="dev-trigger-btn" onclick="cmtDevToggleCross(this)">Comments: simulate pericope starting in Genesis 2</button>
         <button class="dev-trigger-btn" onclick="cmtDevAdvanceWarning()">Show Stage-Advance Warning</button>
       </div>
       </div>
@@ -3516,6 +3517,12 @@
 
       var verseSection   = document.querySelector('.verse-section');
       var chapterSection = document.getElementById('chapter-section');
+
+      // Keep the active verse when leaving chapter mode (WCC-8 mode switching)
+      if (prevMode === 'chapter' && chActiveVerse) {
+        activeVerse = chActiveVerse;
+        maxVerse = Math.max(maxVerse, activeVerse);
+      }
 
       if (mode === 'chapter') {
         if (verseSection)   verseSection.style.display   = 'none';

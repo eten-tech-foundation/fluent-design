@@ -1,7 +1,10 @@
-// ── Draft Comments (web #610 to #613) ───────────────────────────────────────
+// ── Draft Comments (web #610 to #613, #635 to #637, #639) ───────────────────
 // Comment indicators, Add comment control, comment side panel, composer and
 // replies, resolve / reopen / delete, stage scoping, whole-chapter list and
-// the stage-advance warning. Loaded by drafting.html only.
+// the stage-advance warning, and pericope-level comments (WCC-8, web #639):
+// "Pericope" composer target in every mode, pericope / verse labels,
+// cross-chapter pericopes, and targets kept across display-mode switches.
+// Loaded by drafting.html only.
 //
 // The panel is the Comments tab of #resources-panel (next to AI Assistant and
 // Resources; same width, same resize handle).
@@ -14,6 +17,7 @@
   // ── Icons (Lucide paths) ───────────────────────────────────────────────────
   var ICON_PATHS = {
     'message-square':      '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+    'messages-square':     '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/>',
     'message-square-plus': '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M12 8v6"/><path d="M9 11h6"/>',
     'x':                   '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     'lock':                '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -39,10 +43,12 @@
   var CSS = `
     /* ── Comment indicator + Add comment control (verse draft cell) ── */
     /* Fixed slots, right to left: comment indicator (when open threads exist), Add comment, recorded-take pill */
-    .translation-wrap { --cmt-shift: 0px; --add-shift: 36px; }
+    .translation-wrap { --cmt-shift: 0px; --pcmt-shift: 0px; --add-shift: 36px; }
     .translation-wrap.has-cmt  { --cmt-shift: 62px; }
-    .translation-wrap.has-cmt .translation-input { padding-right: 72px; }
-    .translation-wrap .take-audio-group { right: calc(12px + var(--cmt-shift) + var(--add-shift)); }
+    .translation-wrap.has-pcmt { --pcmt-shift: 62px; }
+    .translation-wrap.has-cmt .translation-input,
+    .translation-wrap.has-pcmt .translation-input { padding-right: calc(10px + var(--cmt-shift) + var(--pcmt-shift)); }
+    .translation-wrap .take-audio-group { right: calc(12px + var(--cmt-shift) + var(--pcmt-shift) + var(--add-shift)); }
 
     .cmt-ind {
       position: absolute; top: 8px; right: 12px; z-index: 2;
@@ -55,10 +61,13 @@
       transition: background 0.15s;
     }
     .cmt-ind:hover { background: var(--popover); }
+    /* Pericope comment indicator (comments made on the whole pericope on mobile): outlined, sits left of the verse indicator */
+    .cmt-ind.cmt-pind { right: calc(12px + var(--cmt-shift)); background: var(--background); box-shadow: inset 0 0 0 1.5px var(--primary); }
+    .cmt-ind.cmt-pind:hover { background: var(--accent); }
 
     .cmt-add-group {
       position: absolute; top: 8px; z-index: 2;
-      right: calc(12px + var(--cmt-shift));
+      right: calc(12px + var(--cmt-shift) + var(--pcmt-shift));
       display: flex; align-items: center;
       opacity: 0; pointer-events: none;
       transition: opacity 0.15s;
@@ -183,8 +192,8 @@
       background: transparent; color: var(--destructive);
       font-family: var(--font); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer;
     }
-    .cmt-menu button:hover:not(:disabled) { background: var(--popover-hover); }
-    .cmt-menu button:disabled { color: var(--text-disabled); cursor: not-allowed; }
+    .cmt-menu button:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--popover-hover); }
+    .cmt-menu button:disabled, .cmt-menu button[aria-disabled="true"] { color: var(--text-disabled); cursor: not-allowed; }
 
     /* ── Show resolved toggle ── */
     .cmt-toggle-resolved {
@@ -285,6 +294,25 @@
       cursor: pointer; user-select: none; -webkit-user-select: none;
     }
     .cmt-vbadge:hover { background: var(--popover); }
+    .cmt-vbadge.cmt-pbadge { background: var(--background); box-shadow: inset 0 0 0 1.5px var(--primary); }
+    .cmt-vbadge.cmt-pbadge:hover { background: var(--accent); }
+
+    /* ── Pericope comments (WCC-8: created on web or mobile; own group above verse threads) ── */
+    .cmt-group-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cmt-group-h svg { flex-shrink: 0; }
+    .cmt-group-h.pericope { color: var(--primary); }
+    .cmt-group-sub {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 500; color: var(--muted-foreground);
+    }
+
+    /* ── Composer target: This verse / Pericope (verse and chapter modes) ── */
+    .cmt-target { grid-template-columns: auto 1fr; }
+    .cmt-target button { padding: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cmt-target button[aria-disabled="true"] { color: var(--text-disabled); cursor: not-allowed; }
+    .cmt-verse-select .res-select-opt[aria-disabled="true"] { color: var(--text-disabled); cursor: not-allowed; background: transparent; }
+    .cmt-verse-select .res-select-opt { display: flex; align-items: center; gap: 6px; }
+    .cmt-verse-select .res-select-label { display: inline-flex; align-items: center; gap: 6px; }
 
     /* ── Pericope controls (draft-side range row; Add comment is hover-revealed) ── */
     .cmt-pctl { margin-left: auto; display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; }
@@ -296,6 +324,16 @@
     .chapter-tgt-col { position: relative; }
     .cmt-ch-add { position: absolute; z-index: 3; }
     .cmt-ch-add .cmt-add-group { position: static; opacity: 1; pointer-events: auto; }
+
+    /* ── Tooltips (Fluent standard: popover surface, border, small shadow, 12px) ── */
+    .cmt-tip {
+      position: fixed; z-index: 3000; display: none; pointer-events: none;
+      background: var(--popover); color: var(--foreground);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 6px 10px; font-family: var(--font); font-size: 12px; font-weight: 450;
+      white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .cmt-tip.show { display: block; }
 
     /* ── Pericope composer: required verse dropdown ── */
     .cmt-verse-select .res-select-btn.placeholder .res-select-label { color: var(--muted-foreground); }
@@ -342,6 +380,15 @@
       { id: 'c8',  user: 'dev',   ts: ago(30), text: 'This verse seems to be missing the part about covering themselves.' },
       { id: 'c9',  user: 'anita', ts: ago(20), text: 'That is in the second half of the verse.' },
       { id: 'c10', user: 'dev',   ts: ago(10), text: 'Thanks, I see it now.' } ] },
+    // Pericope comments made on mobile (OBT pericope recordings have no verse boundaries)
+    { id: 'pp1', stage: 'drafting', pericope: 1, resolved: false, comments: [
+      { id: 'ppc1', user: 'dev',   ts: ago(240), audio: { dur: 22 } },
+      { id: 'ppc2', user: 'anita', ts: ago(90),  text: 'Thanks. I will listen again to the whole passage and smooth the flow between verses 6 and 7.' } ] },
+    { id: 'pp2', stage: 'drafting', pericope: 3, resolved: false, comments: [
+      { id: 'ppc3', user: 'dev', ts: ago(400), text: 'The curse on the serpent sounds harsher in our language than the source. Please check the whole passage with the elders.' } ] },
+    // Cross-chapter pericope (lives in Genesis 2, where it starts); only shown while the dev trigger simulates 2:25–3:5
+    { id: 'pp0', stage: 'drafting', pericope: 0, cross: true, resolved: false, comments: [
+      { id: 'ppc0', user: 'rohan', ts: ago(600), text: 'Keep "naked" and "crafty" as a word play across 2:25 and 3:1 if the language allows it.' } ] },
     // Peer Check (earlier stage when simulating Community Check)
     { id: 'p1', stage: 'peer', verse: 2, resolved: true, resolvedBy: 'anita', resolvedAt: ago(30000), comments: [
       { id: 'pc1', user: 'meera', ts: ago(32000), text: 'Verse 2 ends without a closing quotation mark.' },
@@ -361,6 +408,8 @@
   var commentVerse = 8;
   var commentPericope = 0;       // pericope mode: index into drafting.html PERICOPES
   var targetVerse = null;        // pericope mode: verse picked in the composer dropdown
+  var targetP = null;            // pericope index while "Pericope" is the composer target (kept across mode switches)
+  var crossSim = false;          // dev: pericope 0 starts in Genesis 2 (2:25–3:5), where this user can't comment
   var expanded = {};             // comment id → true while "Show more" is expanded
   var statusFilter = 'open';     // 'open' | 'resolved'
   var mineFilter = false;
@@ -394,7 +443,34 @@
     for (var i = 0; i < PERICOPES.length; i++) if (PERICOPES[i].verses.indexOf(n) !== -1) return i;
     return 0;
   }
-  function pericopeRef() { var v = pericopeVerses(); return CHAPTER_REF + ':' + v[0] + '–' + v[v.length - 1]; }
+  function pericopeRef() { return pRange(commentPericope, true); }
+  // Pericope comments: thread.pericope is an index into PERICOPES; thread.verse is unset
+  function hasPericopes() { return typeof PERICOPES !== 'undefined'; }
+  function isPThread(t) { return t.pericope != null; }
+  function pFirst(pi) { return PERICOPES[pi].verses[0]; }
+  // Cross-chapter pericope (dev simulation): starts at Genesis 2:25
+  var PREV_CHAPTER_REF = 'Genesis 2';
+  function startsEarlier(pi) { return crossSim && pi === 0; }
+  function pRange(pi, full) {
+    var v = PERICOPES[pi].verses, end = v[v.length - 1];
+    if (startsEarlier(pi)) return (full ? 'Genesis ' : '') + '2:25–3:' + end;
+    return (full ? CHAPTER_REF + ':' : CHAPTER_NUM + ':') + v[0] + '–' + end;
+  }
+  // A pericope that starts in another chapter is commented on there; here its threads are read-only
+  function crossRO(t) { return isPThread(t) && startsEarlier(t.pericope); }
+  function threadRO(t) { return isReadOnly() || crossRO(t); }
+  function wholeDisabled(pi) { return startsEarlier(pi); }
+  var WHOLE_TIP = "This pericope starts in " + PREV_CHAPTER_REF + ", which you can't comment on.";
+  // Pericope the composer targets: the open pericope in pericope mode, else the active verse's pericope
+  function composerPericope() { return !hasPericopes() ? -1 : pericopeScope() ? commentPericope : pericopeOf(commentVerse); }
+  function wholeSelected() { var pi = composerPericope(); return pi !== -1 && targetP === pi && !wholeDisabled(pi); }
+  function anchorVerse(t) { return isPThread(t) ? pFirst(t.pericope) : t.verse; }
+  function openPThreadsFor(stage, pi) { return stageThreads(stage).filter(function (t) { return !t.resolved && t.pericope === pi; }); }
+  function pericopeStartingAt(n) {
+    if (!hasPericopes()) return -1;
+    for (var i = 0; i < PERICOPES.length; i++) if (pFirst(i) === n) return i;
+    return -1;
+  }
   var CARET_SVG = '<svg class="res-select-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
   // ── Time ───────────────────────────────────────────────────────────────────
@@ -419,11 +495,12 @@
   // ── Queries ────────────────────────────────────────────────────────────────
   function firstTs(t) { return t.comments[0].ts; }
   function stageThreads(stage) {
-    return threads.filter(function (t) { return t.stage === stage; })
+    return threads.filter(function (t) { return t.stage === stage && (!t.cross || crossSim); })
       .sort(function (a, b) { return firstTs(a) - firstTs(b); });
   }
   function openThreadsFor(stage, verse) {
-    return stageThreads(stage).filter(function (t) { return !t.resolved && (verse == null || t.verse === verse); });
+    // Cross-chapter pericope threads count toward the chapter where the pericope starts, not this one
+    return stageThreads(stage).filter(function (t) { return !t.resolved && !crossRO(t) && (verse == null || t.verse === verse); });
   }
   function commentCount(stage) {
     return stageThreads(stage).reduce(function (n, t) { return n + t.comments.length; }, 0);
@@ -437,8 +514,19 @@
     var cls = '';
     if (typeof hasVerseTake === 'function' && hasVerseTake(n)) cls += ' has-take';
     if (openThreadsFor(currentStage, n).length) cls += ' has-cmt';
+    if (pIndicatorHTML(n)) cls += ' has-pcmt';
     return cls;
   };
+  // Verse mode: pericope comments show on the pericope's first verse row, outlined so they don't read as verse comments
+  function pIndicatorHTML(n) {
+    var pi = pericopeStartingAt(n);
+    if (pi === -1) return '';
+    var count = openPThreadsFor(currentStage, pi).length;
+    if (!count) return '';
+    return '<button class="cmt-ind cmt-pind" type="button" data-tip="Comments on ' + pRange(pi, true) + '" onclick="cmtOpenVerse(' + n + ', false, event)"'
+      + ' aria-label="' + count + ' open comment thread' + (count > 1 ? 's' : '') + ' on ' + pRange(pi, true) + '">'
+      + icon('messages-square', 15) + '<span>' + count + '</span></button>';
+  }
   function indicatorHTML(n) {
     var count = openThreadsFor(currentStage, n).length;
     if (!count) return '';
@@ -447,18 +535,31 @@
   }
   function addControlHTML(n) {
     return '<div class="cmt-add-group" onclick="event.stopPropagation()">'
-      + '<button class="cmt-add-btn" type="button" title="Add comment" aria-label="Add comment" onclick="cmtOpenVerse(' + n + ', true, event)">'
+      + '<button class="cmt-add-btn" type="button" data-tip="Add comment" aria-label="Add comment" onclick="cmtOpenVerse(' + n + ', true, event)">'
       + icon('message-square-plus', 13) + '</button></div>';
   }
   window.cmtControlsHTML = function (n, isPending) {
     if (isPending) return '';
-    return addControlHTML(n) + indicatorHTML(n);
+    return addControlHTML(n) + pIndicatorHTML(n) + indicatorHTML(n);
   };
   window.cmtAddControlHTML = addControlHTML;   // chapter view pins this to the active verse
 
   // ── Inline verse badges (pericope draft text, chapter view) ────────────────
   // Hosts tag each draft verse number with data-cmt-v and insert this right after it.
   function verseBadgeHTML(n) {
+    return pBadgeHTML(n) + vBadgeHTML(n);
+  }
+  function pBadgeHTML(n) {
+    if (hostMode() === 'pericope') return '';
+    var pi = pericopeStartingAt(n);
+    if (pi === -1) return '';
+    var count = openPThreadsFor(currentStage, pi).length;
+    if (!count) return '';
+    return '<span class="cmt-vbadge cmt-pbadge" contenteditable="false" data-tip="Comments on ' + pRange(pi, true) + '" onmousedown="event.preventDefault()" onclick="cmtOpenVerseBadge(' + n + ', event)"'
+      + ' role="button" aria-label="' + count + ' open comment thread' + (count > 1 ? 's' : '') + ' on ' + pRange(pi, true) + '">'
+      + icon('messages-square', 11) + count + '</span>';
+  }
+  function vBadgeHTML(n) {
     var count = openThreadsFor(currentStage, n).length;
     if (!count) return '';
     return '<span class="cmt-vbadge" contenteditable="false" onmousedown="event.preventDefault()" onclick="cmtOpenVerseBadge(' + n + ', event)"'
@@ -476,9 +577,9 @@
   // ── Pericope draft hooks (called from drafting.html renderPericopes) ───────
   function pericopeControlsInner(pi) {
     var vs = PERICOPES[pi].verses;
-    var count = openThreadsFor(currentStage).filter(function (t) { return vs.indexOf(t.verse) !== -1; }).length;
+    var count = openThreadsFor(currentStage).filter(function (t) { return t.pericope === pi || vs.indexOf(t.verse) !== -1; }).length;
     return '<div class="cmt-add-group" onclick="event.stopPropagation()">'
-      + '<button class="cmt-add-btn" type="button" title="Add comment" aria-label="Add comment" onclick="cmtOpenPericope(' + pi + ', null, true, event)">'
+      + '<button class="cmt-add-btn" type="button" data-tip="Add comment" aria-label="Add comment" onclick="cmtOpenPericope(' + pi + ', null, true, event)">'
       + icon('message-square-plus', 13) + '</button></div>'
       + (count ? '<button class="cmt-ind" type="button" onclick="cmtOpenPericope(' + pi + ', null, false, event)" aria-label="' + count + ' open comment thread' + (count > 1 ? 's' : '') + '">'
         + icon('message-square', 15) + '<span>' + count + '</span></button>' : '');
@@ -488,7 +589,7 @@
   };
   window.cmtOnPericopesRendered = function () {
     if (typeof activePericope !== 'undefined') commentPericope = activePericope;
-    targetVerse = null;
+    // targetVerse / targetP stay put: renderVerseSelect and wholeSelected drop them if the pericope changed
     if (open && mode === 'verse') { showResolved = false; replyingTo = null; renderPane(); }
   };
 
@@ -504,11 +605,12 @@
     for (var n = 1; n <= total; n++) {
       var wrap = $('wrap-' + n);
       if (!wrap || wrap.querySelector('.translation-input.pending')) continue;
-      var old = wrap.querySelector('.cmt-ind');
-      if (old) old.remove();
-      var html = indicatorHTML(n);
+      wrap.querySelectorAll('.cmt-ind').forEach(function (el) { el.remove(); });
+      var html = indicatorHTML(n), phtml = pIndicatorHTML(n);
       wrap.classList.toggle('has-cmt', !!html);
+      wrap.classList.toggle('has-pcmt', !!phtml);
       if (html) wrap.insertAdjacentHTML('afterbegin', html);
+      if (phtml) wrap.insertAdjacentHTML('afterbegin', phtml);
       var input = $('input-' + n);
       if (input && typeof autoResize === 'function') autoResize(input);
     }
@@ -545,6 +647,7 @@
       + '</div>'
       + '<div class="cmt-list" id="cmt-list"></div>'
       + '<div class="cmt-composer" id="cmt-composer">'
+      + '<div class="cmt-seg cmt-target" id="cmt-target" role="group" aria-label="Comment on"></div>'
       + '<div class="res-select-wrap cmt-verse-select" id="cmt-verse-select"></div>'
       + '<textarea class="cmt-textarea" id="cmt-input" rows="1" placeholder="Add a comment…" aria-label="Add a comment"></textarea>'
       + '<button class="btn-primary" type="button" id="cmt-post" data-act="post" disabled>Comment</button>'
@@ -636,6 +739,7 @@
     if (ev) ev.stopPropagation();
     commentPericope = pi;
     targetVerse = verse;
+    targetP = null;          // opened from Add comment or a badge: the dropdown starts fresh
     openPanel('verse');
     if (focusSelect) setTimeout(function () { var b = document.querySelector('#cmt-verse-select .res-select-btn'); if (b) b.focus(); }, 0);
   };
@@ -666,6 +770,7 @@
     measureClamps(list);
 
     $('cmt-composer').style.display = (!chapterMode && !isReadOnly()) ? 'flex' : 'none';
+    renderTarget();
     renderVerseSelect();
     updatePostBtn();
 
@@ -696,7 +801,8 @@
       + '</button><div class="res-select-dropdown">' + opts + '</div>';
   }
 
-  // Pericope mode: required verse for a new top-level comment (does not filter the list)
+  // Pericope mode: required target for a new top-level comment, "Pericope" or a verse (does not filter the list);
+  // every option carries its thread icon so the pericope row reads as a peer of the verses
   function renderVerseSelect() {
     var wrap = $('cmt-verse-select');
     var show = pericopeScope();
@@ -704,27 +810,62 @@
     if (!show) { wrap.classList.remove('open'); return; }
     var vs = pericopeVerses();
     if (vs.indexOf(targetVerse) === -1) targetVerse = null;
-    var opts = vs.map(function (v) {
-      return '<div class="res-select-opt' + (v === targetVerse ? ' selected' : '') + '" data-tverse="' + v + '">Verse ' + v + '</div>';
-    }).join('');
+    var whole = wholeSelected();
+    if (whole) targetVerse = null;
+    var wholeLabel = 'Pericope (' + pericopeRef() + ')';
+    var off = wholeDisabled(commentPericope);
+    var opts = '<div class="res-select-opt whole' + (whole ? ' selected' : '') + '" data-twhole="1"'
+      + (off ? ' aria-disabled="true" data-tip="' + escHtml(WHOLE_TIP) + '"' : '') + '>'
+      + icon('messages-square', 14) + escHtml(wholeLabel) + '</div>'
+      + vs.map(function (v) {
+        return '<div class="res-select-opt' + (v === targetVerse ? ' selected' : '') + '" data-tverse="' + v + '">' + icon('message-square', 14) + 'Verse ' + v + '</div>';
+      }).join('');
+    // Empty state names no target type, so the pericope option reads as a choice, not a group header
+    var label = whole ? wholeLabel : targetVerse ? 'Verse ' + targetVerse : 'Comment on…';
+    var labelIcon = icon(whole ? 'messages-square' : targetVerse ? 'message-square' : 'message-square-plus', 14);
     wrap.innerHTML =
-      '<button class="res-select-btn' + (targetVerse ? '' : ' placeholder') + '" type="button" data-act="verse-toggle" aria-label="Verse for new comment">'
-      + '<span class="res-select-label">' + (targetVerse ? 'Verse ' + targetVerse : 'Select a verse') + '</span>' + CARET_SVG
+      '<button class="res-select-btn' + (whole || targetVerse ? '' : ' placeholder') + '" type="button" data-act="verse-toggle" aria-label="Comment on">'
+      + '<span class="res-select-label">' + labelIcon + escHtml(label) + '</span>' + CARET_SVG
       + '</button><div class="res-select-dropdown">' + opts + '</div>';
   }
+  // Verse and chapter modes: "This verse" (default) or "Pericope", when the active verse is in a pericope
+  function renderTarget() {
+    var wrap = $('cmt-target');
+    var pi = composerPericope();
+    if (pericopeScope() || pi === -1) { wrap.style.display = 'none'; return; }
+    wrap.style.display = '';
+    var whole = wholeSelected(), off = wholeDisabled(pi);
+    wrap.innerHTML = '<button type="button" data-target="verse" class="' + (whole ? '' : 'active') + '" aria-pressed="' + !whole + '">This verse</button>'
+      + '<button type="button" data-target="whole" class="' + (whole ? 'active' : '') + '" aria-pressed="' + whole + '"'
+      + (off ? ' aria-disabled="true" data-tip="' + escHtml(WHOLE_TIP) + '"' : ' data-tip="Pericope (' + pRange(pi, true) + ')"') + '>'
+      + 'Pericope (' + pRange(pi, true) + ')</button>';
+  }
   function updatePostBtn() {
-    $('cmt-post').disabled = !$('cmt-input').value.trim() || (pericopeScope() && !targetVerse);
+    $('cmt-post').disabled = !$('cmt-input').value.trim() || (pericopeScope() && !targetVerse && !wholeSelected());
   }
 
+  // This verse: the active verse's threads, plus its pericope's comments (made on mobile) in their own group above them
   function verseListHTML() {
-    return threadListHTML(stageThreads(viewStage).filter(function (t) { return t.verse === commentVerse; }),
-      'No comments on this verse yet.', false);
+    var pi = hasPericopes() ? pericopeOf(commentVerse) : -1;
+    var all = stageThreads(viewStage).filter(function (t) { return t.verse === commentVerse || (pi !== -1 && t.pericope === pi); });
+    var grouped = all.some(isPThread);
+    return threadListHTML(all, 'No comments on this verse yet.', grouped);
   }
   function pericopeListHTML() {
     var vs = pericopeVerses();
-    return threadListHTML(stageThreads(viewStage).filter(function (t) { return vs.indexOf(t.verse) !== -1; }),
+    return threadListHTML(stageThreads(viewStage).filter(function (t) { return t.pericope === commentPericope || vs.indexOf(t.verse) !== -1; }),
       'No comments on this pericope yet.', true);
   }
+  // Group heading: "Pericope: Genesis 3:1–5" (messages-square) or the verse reference (message-square);
+  // a cross-chapter pericope adds "Started in Genesis 2"
+  function groupHeadHTML(t) {
+    if (!isPThread(t)) return '<div class="cmt-group-h">' + icon('message-square', 13) + CHAPTER_REF + ':' + t.verse + '</div>';
+    return '<div class="cmt-group-h pericope">' + icon('messages-square', 13) + escHtml('Pericope: ' + pRange(t.pericope, true))
+      + (crossRO(t) ? '<span class="cmt-group-sub">' + icon('lock', 12) + 'Started in ' + PREV_CHAPTER_REF + '</span>' : '') + '</div>';
+  }
+  function groupKey(t) { return isPThread(t) ? 'p' + t.pericope : 'v' + t.verse; }
+  // Pericope threads sort just before their first verse
+  function sortKey(t) { return isPThread(t) ? pFirst(t.pericope) - 0.5 : t.verse; }
   function threadListHTML(all, emptyMsg, grouped) {
     var openT = all.filter(function (t) { return !t.resolved; });
     var resolvedT = all.filter(function (t) { return t.resolved; });
@@ -741,9 +882,9 @@
   function threadsHTML(list, grouped) {
     if (!grouped) return list.map(threadHTML).join('');
     var html = '';
-    list.slice().sort(function (a, b) { return a.verse - b.verse || firstTs(a) - firstTs(b); }).forEach(function (t, i, arr) {
-      if (!i || arr[i - 1].verse !== t.verse) {
-        html += (i ? '</div>' : '') + '<div class="cmt-group"><div class="cmt-group-h">' + CHAPTER_REF + ':' + t.verse + '</div>';
+    list.slice().sort(function (a, b) { return sortKey(a) - sortKey(b) || firstTs(a) - firstTs(b); }).forEach(function (t, i, arr) {
+      if (!i || groupKey(arr[i - 1]) !== groupKey(t)) {
+        html += (i ? '</div>' : '') + '<div class="cmt-group">' + groupHeadHTML(t);
       }
       html += threadHTML(t);
     });
@@ -760,14 +901,14 @@
 
   function audioHTML(c) {
     return '<div class="cmt-audio" data-cid="' + c.id + '">'
-      + '<button class="play-btn" type="button" data-act="audio" title="Play" aria-label="Play audio comment">' + PLAY_SVG + '</button>'
+      + '<button class="play-btn" type="button" data-act="audio" data-tip="Play" aria-label="Play audio comment">' + PLAY_SVG + '</button>'
       + '<div class="cmt-audio-track"><div class="cmt-audio-fill"></div></div>'
       + '<span class="cmt-audio-time">' + fmtDur(c.audio.dur) + '</span></div>';
   }
 
   function menuItems(t, c, isTop) {
     var items = [];
-    if (isReadOnly()) return items;
+    if (threadRO(t)) return items;
     if (isTop && canModerate()) items.push({ act: 'del-thread', label: 'Delete thread' });
     if (c.user === me().id) {
       if (isTop && t.comments.length > 1) items.push({ act: 'del-comment', label: 'Delete comment', disabled: true, tip: "Comments with replies can't be deleted." });
@@ -780,20 +921,20 @@
     var u = USERS[c.user];
     var items = menuItems(t, c, isTop);
     var menu = items.length
-      ? '<div class="cmt-menu-wrap"><button class="cmt-icon-btn cmt-menu-btn" type="button" data-act="menu" title="More actions" aria-label="More actions" aria-haspopup="menu">' + icon('ellipsis-vertical', 16) + '</button>'
+      ? '<div class="cmt-menu-wrap"><button class="cmt-icon-btn cmt-menu-btn" type="button" data-act="menu" data-tip="More actions" aria-label="More actions" aria-haspopup="menu">' + icon('ellipsis-vertical', 16) + '</button>'
         + '<div class="cmt-menu" role="menu">' + items.map(function (it) {
           return '<button type="button" role="menuitem" data-act="' + it.act + '" data-tid="' + t.id + '" data-cid="' + c.id + '"'
-            + (it.disabled ? ' disabled title="' + escHtml(it.tip) + '"' : '') + '>' + icon('trash', 14) + escHtml(it.label) + '</button>';
+            + (it.disabled ? ' aria-disabled="true" data-tip="' + escHtml(it.tip) + '"' : '') + '>' + icon('trash', 14) + escHtml(it.label) + '</button>';
         }).join('') + '</div></div>'
       : '';
-    var resolveBtn = (isTop && !t.resolved && !isReadOnly() && canModerate())
-      ? '<button class="cmt-resolve-btn" type="button" data-act="resolve" data-tid="' + t.id + '" title="Resolve" aria-label="Resolve">' + icon('check', 16) + '</button>'
+    var resolveBtn = (isTop && !t.resolved && !threadRO(t) && canModerate())
+      ? '<button class="cmt-resolve-btn" type="button" data-act="resolve" data-tid="' + t.id + '" data-tip="Resolve" aria-label="Resolve">' + icon('check', 16) + '</button>'
       : '';
     return '<div class="cmt-item" data-cid="' + c.id + '">'
       + '<div class="cmt-item-head">'
       + '<span class="cmt-author">' + escHtml(u.name) + '</span>'
       + '<span class="cmt-role">' + escHtml(u.role) + '</span>'
-      + '<span class="cmt-time" title="' + escHtml(fullDate(c.ts)) + '">' + relTime(c.ts) + '</span>'
+      + '<span class="cmt-time" data-tip="' + escHtml(fullDate(c.ts)) + '">' + relTime(c.ts) + '</span>'
       + (isTop && !t.resolved && isReadOnly() ? '<span class="cmt-tag">Left open</span>' : '')
       + '<span class="cmt-spacer"></span>' + resolveBtn + menu
       + '</div>'
@@ -806,7 +947,7 @@
   function threadHTML(t) {
     var top = t.comments[0];
     var replies = t.comments.slice(1);
-    var ro = isReadOnly();
+    var ro = threadRO(t);
     var html = '<div class="cmt-thread' + (t.resolved ? ' resolved' : '') + '" data-tid="' + t.id + '">';
     if (t.resolved) {
       html += '<div class="cmt-resolved-note">' + icon('check-check', 14) + 'Resolved by ' + escHtml(USERS[t.resolvedBy].name) + ', ' + shortDate(t.resolvedAt) + '</div>';
@@ -837,23 +978,23 @@
       if (statusFilter === 'resolved' && !t.resolved) return false;
       if (mineFilter && !t.comments.some(function (c) { return c.user === meId; })) return false;
       return true;
-    }).sort(function (a, b) { return a.verse - b.verse || firstTs(a) - firstTs(b); });
+    }).sort(function (a, b) { return sortKey(a) - sortKey(b) || firstTs(a) - firstTs(b); });
 
     if (!rows.length) {
       var msg = (statusFilter === 'open' && !mineFilter) ? 'No open comments in this chapter.' : 'No comments match these filters.';
       return '<div class="cmt-empty">' + msg + '</div>';
     }
-    var html = '', lastVerse = null;
+    var html = '', lastKey = null;
     rows.forEach(function (t) {
-      if (t.verse !== lastVerse) {
-        if (lastVerse !== null) html += '</div>';
-        html += '<div class="cmt-group"><div class="cmt-group-h">' + CHAPTER_NUM + ':' + t.verse + '</div>';
-        lastVerse = t.verse;
+      if (groupKey(t) !== lastKey) {
+        if (lastKey !== null) html += '</div>';
+        html += '<div class="cmt-group">' + groupHeadHTML(t);
+        lastKey = groupKey(t);
       }
       var c = t.comments[0], u = USERS[c.user], n = t.comments.length - 1;
       html += '<button class="cmt-row" type="button" data-act="goto" data-tid="' + t.id + '">'
         + '<div class="cmt-item-head"><span class="cmt-author">' + escHtml(u.name) + '</span><span class="cmt-role">' + escHtml(u.role) + '</span>'
-        + '<span class="cmt-time" title="' + escHtml(fullDate(c.ts)) + '">' + relTime(c.ts) + '</span></div>'
+        + '<span class="cmt-time" data-tip="' + escHtml(fullDate(c.ts)) + '">' + relTime(c.ts) + '</span></div>'
         + (c.audio ? '<div class="cmt-row-audio">' + icon('audio-lines', 16) + 'Audio comment</div>' : '<div class="cmt-row-text">' + escHtml(c.text) + '</div>')
         + ((n || t.resolved) ? '<div class="cmt-row-meta">' + (n ? '<span>' + n + (n === 1 ? ' reply' : ' replies') + '</span>' : '')
           + (t.resolved ? '<span class="ok">' + icon('check-check', 13) + 'Resolved</span>' : '') + '</div>' : '')
@@ -879,7 +1020,18 @@
 
   function onPaneClick(e) {
     var verseOpt = e.target.closest('[data-tverse]');
-    if (verseOpt) { targetVerse = +verseOpt.dataset.tverse; renderVerseSelect(); updatePostBtn(); return; }
+    if (verseOpt) { targetVerse = +verseOpt.dataset.tverse; targetP = null; renderVerseSelect(); updatePostBtn(); return; }
+    var wholeOpt = e.target.closest('[data-twhole]');
+    if (wholeOpt) {
+      if (wholeOpt.getAttribute('aria-disabled') === 'true') return;
+      targetP = commentPericope; targetVerse = null; renderVerseSelect(); updatePostBtn(); return;
+    }
+    var tgtBtn = e.target.closest('[data-target]');
+    if (tgtBtn) {
+      if (tgtBtn.getAttribute('aria-disabled') === 'true') return;
+      targetP = tgtBtn.dataset.target === 'whole' ? composerPericope() : null;
+      renderTarget(); updatePostBtn(); return;
+    }
     var stageOpt = e.target.closest('[data-stage]');
     if (stageOpt) { viewStage = stageOpt.dataset.stage; showResolved = false; replyingTo = null; renderPane(); return; }
     var modeBtn = e.target.closest('[data-mode]');
@@ -891,7 +1043,7 @@
       renderPane(); return;
     }
     var btn = e.target.closest('[data-act]');
-    if (!btn || btn.disabled) return;
+    if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
     var act = btn.dataset.act, t = btn.dataset.tid ? findThread(btn.dataset.tid) : null;
 
     if (act === 'stage-toggle') {
@@ -930,11 +1082,14 @@
   // ── Actions ────────────────────────────────────────────────────────────────
   function postComment() {
     var input = $('cmt-input'), text = input.value.trim();
+    var whole = wholeSelected();
     var verse = pericopeScope() ? targetVerse : commentVerse;
-    if (!text || !verse || isReadOnly()) return;
+    if (!text || (!verse && !whole) || isReadOnly()) return;
     var id = nextId('t');
-    threads.push({ id: id, stage: currentStage, verse: verse, resolved: false,
-      comments: [{ id: nextId('c'), user: me().id, ts: Date.now(), text: text }] });
+    // Pericope: text only, anchored to the pericope instead of a verse
+    var anchor = whole ? { pericope: composerPericope() } : { verse: verse };
+    threads.push(Object.assign({ id: id, stage: currentStage, resolved: false,
+      comments: [{ id: nextId('c'), user: me().id, ts: Date.now(), text: text }] }, anchor));
     input.value = ''; autoGrow(input);
     flashThread = id;
     renderPane(); refreshIndicators();
@@ -967,24 +1122,25 @@
   }
 
   function gotoThread(t) {
-    commentVerse = t.verse;
+    var av = anchorVerse(t);   // pericope threads go to the pericope's first verse
+    commentVerse = av;
     mode = 'verse';
     showResolved = t.resolved;
     replyingTo = null;
     flashThread = t.id;
     var hm = hostMode();
     if (hm === 'pericope' && typeof PERICOPES !== 'undefined') {
-      var pi = pericopeOf(t.verse);
+      var pi = pericopeOf(av);
       if (activePericope !== pi && typeof activatePericope === 'function') activatePericope(pi);   // re-renders pericopes
       commentPericope = pi;
     } else if (hm === 'chapter') {
-      if (typeof chSetActiveVerse === 'function') chSetActiveVerse(t.verse, true);
-    } else if (typeof activeVerse !== 'undefined' && activeVerse !== t.verse && typeof activateVerse === 'function') {
-      activateVerse(t.verse);        // re-renders verses; cmtOnVersesRendered refreshes the panel
+      if (typeof chSetActiveVerse === 'function') chSetActiveVerse(av, true);
+    } else if (typeof activeVerse !== 'undefined' && activeVerse !== av && typeof activateVerse === 'function') {
+      activateVerse(av);        // re-renders verses; cmtOnVersesRendered refreshes the panel
     } else if (typeof scrollToActive === 'function') {
       scrollToActive();
     }
-    commentVerse = t.verse;
+    commentVerse = av;
     showResolved = t.resolved;
     flashThread = t.id;
     renderPane();
@@ -1016,6 +1172,27 @@
       if (elapsed >= dur) { stopAudio(); fill.style.width = '0%'; time.textContent = fmtDur(dur); }
     }, 250);
   }
+
+  // ── Tooltips ───────────────────────────────────────────────────────────────
+  // Any comment control with data-tip gets the standard Fluent tooltip, centered above it (below if no room).
+  var tipEl = null;
+  function showTip(target) {
+    if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'cmt-tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
+    tipEl.textContent = target.getAttribute('data-tip');
+    tipEl.classList.add('show');
+    var r = target.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    var top = r.top - h - 6;
+    if (top < 4) top = r.bottom + 6;
+    var left = Math.max(4, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 4));
+    tipEl.style.top = top + 'px'; tipEl.style.left = left + 'px';
+  }
+  function hideTip() { if (tipEl) tipEl.classList.remove('show'); }
+  document.addEventListener('mouseover', function (e) {
+    var t = e.target.closest && e.target.closest('[data-tip]');
+    if (t) showTip(t); else hideTip();
+  });
+  document.addEventListener('scroll', hideTip, true);
+  document.addEventListener('click', hideTip, true);
 
   // ── Dialogs ────────────────────────────────────────────────────────────────
   var modalEl = null, modalAction = null;
@@ -1083,6 +1260,12 @@
     // Another user comments; the open panel does not live-update (see openPanel).
     threads.push({ id: nextId('t'), stage: currentStage, verse: commentVerse, resolved: false,
       comments: [{ id: nextId('c'), user: 'meera', ts: Date.now(), text: 'New comment from another user.' }] });
+  };
+  window.cmtDevToggleCross = function (btn) {
+    crossSim = !crossSim;
+    btn.textContent = crossSim ? 'Comments: pericope 3:1–5 back in this chapter' : 'Comments: simulate pericope starting in Genesis 2';
+    if (typeof viewMode !== 'undefined' && viewMode === 'pericope' && typeof renderPericopes === 'function') renderPericopes();
+    refreshIndicators(); renderPane();
   };
   window.cmtDevAdvanceWarning = function () {
     if (!window.cmtGuardAdvance(function () { alert('Chapter submitted for Peer Checking.'); })) {
