@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluent: Welcome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
+  <style>
+    /* ── Welcome Splash (web #662, spec D19) ── */
+    :root {
+      --font: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      font-family: var(--font);
+      font-weight: 450;
+      padding: 56px 24px 24px;
+      box-sizing: border-box;
+    }
+
+    .splash-card {
+      width: 100%;
+      max-width: 480px;
+      background: #fffffc;
+      border-radius: 6px;
+      padding: 40px 44px 36px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      color: #1e2a4a;
+      box-sizing: border-box;
+    }
+
+    .splash-logo { display: flex; justify-content: center; margin: 0 0 16px; }
+    .splash-logo img { height: 72px; width: auto; }
+
+    .splash-title { font-size: 24px; font-weight: 600; text-align: center; margin: 0 0 6px; }
+    .splash-who { font-size: 14px; color: #4b5877; text-align: center; margin: 0 0 24px; }
+    .splash-who strong { color: #1e2a4a; font-weight: 600; }
+
+    .splash-lead { font-size: 16px; line-height: 1.55; text-align: center; margin: 0 0 24px; }
+
+    /* ── What Fluent Does ── */
+    .splash-points { list-style: none; margin: 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+    .splash-point { display: flex; gap: 14px; align-items: flex-start; }
+    .splash-icon {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #e7eefc;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .splash-point h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+    .splash-point p { font-size: 14px; line-height: 1.5; color: #4b5877; margin: 0; }
+
+    /* ── Legal + Continue ── */
+    .splash-legal { font-size: 13px; color: #4b5877; text-align: center; line-height: 1.6; margin: 0 0 16px; }
+    .splash-legal a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .splash-legal a:hover { text-decoration: underline; }
+
+    .btn-continue {
+      width: 100%;
+      height: 48px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-continue:hover { background: var(--primary-hover); }
+
+    /* ── Mockup Help Banner ── */
+    .mock-help {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      margin: 0;
+      background: #fffbe6;
+      border-bottom: 1px solid #f0d98a;
+      color: #5c4a00;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+      padding: 8px 16px;
+    }
+
+    @media (max-width: 480px) {
+      .splash-card { padding: 32px 24px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mockup Help Banner -->
+  <p class="mock-help">Mockup (web #662): first visit for a user who signed in with an access link. Continue records acceptance and opens the translator dashboard.</p>
+
+  <main class="splash-card">
+
+    <!-- Logo -->
+    <div class="splash-logo">
+      <img src="images/Fluent-Blue-Icon.svg" alt="Fluent">
+    </div>
+
+    <h1 class="splash-title">Welcome to Fluent</h1>
+    <p class="splash-who">Signed in as <strong>Translator 3</strong></p>
+
+    <p class="splash-lead">Fluent helps your team translate the Bible into your own language, together.</p>
+
+    <!-- What Fluent Does -->
+    <ul class="splash-points">
+      <li class="splash-point">
+        <span class="splash-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
+        <div>
+          <h2>Write in your language</h2>
+          <p>Translate one passage at a time, with the source text and helpful resources beside you.</p>
+        </div>
+      </li>
+      <li class="splash-point">
+        <span class="splash-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <div>
+          <h2>Check it together</h2>
+          <p>Your team and community read each draft and leave comments to make it clear and natural.</p>
+        </div>
+      </li>
+      <li class="splash-point">
+        <span class="splash-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        </span>
+        <div>
+          <h2>You decide the words</h2>
+          <p>Some tools suggest wording with AI. Suggestions can be wrong, so your team reviews every word.</p>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Legal + Continue -->
+    <p class="splash-legal">
+      By selecting Continue, you agree to the
+      <a href="#" target="_blank" rel="noopener" title="Opens /legal/terms in a new tab">Terms of Use</a>
+      and
+      <a href="#" target="_blank" rel="noopener" title="Opens /legal/privacy in a new tab">Privacy Policy</a>.
+    </p>
+
+    <button type="button" class="btn-continue" id="splash-continue">Continue</button>
+  </main>
+
+  <script>
+    // ── Welcome Splash ──
+    // Real app: POST /users/me/terms-acceptance { termsVersion }, then the role's normal landing page.
+    document.getElementById('splash-continue').addEventListener('click', function () {
+      window.location.href = 'translator-dashboard.html';
+    });
+  </script>
+</body>
+</html>
