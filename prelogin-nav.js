@@ -7,6 +7,7 @@
     { label: 'Link: signing in (#661)', href: 'access-link.html?state=signing-in', match: /access-link\.html\?state=signing-in/ },
     { label: 'Link: switch user (#661)', href: 'access-link.html?state=switch', match: /access-link\.html\?state=switch/ },
     { label: 'Link: invalid or revoked (#661)', href: 'access-link.html?state=invalid', match: /access-link\.html\?state=invalid/ },
+    { label: 'Link: can\'t open, offline (#661)', href: 'access-link.html?state=failed', match: /access-link\.html\?state=failed/ },
     { label: 'Welcome splash (#662)', href: 'welcome-splash.html', match: /welcome-splash\.html$/ }
   ];
 

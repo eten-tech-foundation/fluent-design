@@ -52,7 +52,8 @@
     .state { display: none; }
     body[data-state="signing-in"] .state-signing-in,
     body[data-state="switch"] .state-switch,
-    body[data-state="invalid"] .state-invalid { display: block; }
+    body[data-state="invalid"] .state-invalid,
+    body[data-state="failed"] .state-failed { display: block; }
 
     /* ── Signing In ── */
     .spinner {
@@ -81,7 +82,7 @@
     .btn-secondary { background: transparent; color: var(--primary); border: 1px solid #c4cad6; }
     .btn-secondary:hover { background: var(--muted); }
 
-    /* ── Invalid Link ── */
+    /* ── Invalid Link and Failed Exchange ── */
     .notice-icon {
       width: 56px;
       height: 56px;
@@ -93,6 +94,9 @@
       align-items: center;
       justify-content: center;
     }
+
+    .notice-icon.neutral { background: #eaeef5; color: #4b5877; }
+    .state-failed .btn-primary { margin: 8px 0 0; }
 
     /* ── Mockup Help Banner ── */
     .mock-help {
@@ -147,9 +151,9 @@
     <!-- State: Switch User (someone else is already signed in on this browser) -->
     <section class="state state-switch">
       <h1 class="link-title">Continue as Translator 3?</h1>
-      <p class="link-text">You're signed in as <strong>Kasey Wright</strong>. Continuing replaces that session with <strong>Translator 3</strong> on this browser.</p>
+      <p class="link-text">You're signed in as <strong>Sam Rivera</strong>. Continuing replaces that session with <strong>Translator 3</strong> on this browser.</p>
       <button type="button" class="btn-primary" id="btn-continue-as">Continue as Translator 3</button>
-      <button type="button" class="btn-secondary" id="btn-stay">Stay signed in as Kasey Wright</button>
+      <button type="button" class="btn-secondary" id="btn-stay">Stay signed in as Sam Rivera</button>
     </section>
 
     <!-- State: Invalid or Revoked Link (no form, no actions) -->
@@ -161,17 +165,28 @@
       <p class="link-text">Ask your project manager for a new one.</p>
     </section>
 
+    <!-- State: Failed Exchange (valid link, but offline or server error; the link may still be good) -->
+    <section class="state state-failed" aria-live="polite">
+      <div class="notice-icon neutral" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2.01-1.55"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/></svg>
+      </div>
+      <h1 class="link-title">We couldn't open your link</h1>
+      <p class="link-text">Check your connection and try again.</p>
+      <button type="button" class="btn-primary" id="btn-retry">Try again</button>
+    </section>
+
   </main>
 
   <script>
     // ── Access Link ──
     // Real app: the token is exchanged server-side, then history.replaceState removes it from the address bar.
     // The route sends Referrer-Policy: no-referrer and loads no third-party scripts (spec D7, D9, D21).
-    // Mockup: ?state=signing-in | switch | invalid picks which state shows.
+    // Mockup: ?state=signing-in | switch | invalid | failed picks which state shows.
     var HELP = {
       'signing-in': 'Mockup (web #661): valid link, signed-out browser. The user is signed in and lands on their role\'s normal page (the welcome splash first, if it is their first visit).',
       'switch': 'Mockup (web #661): a different user is already signed in on this browser, so the page asks before replacing the session. If it is the same user, the page goes straight through.',
-      'invalid': 'Mockup (web #661): the link is invalid or has been revoked. Plain message only, no sign-in form.'
+      'invalid': 'Mockup (web #661): the link is invalid or has been revoked. Plain message only, no sign-in form.',
+      'failed': 'Mockup (web #661): the link may be fine, but it could not be opened (offline or server error). Not the invalid-link message; offers Try again.'
     };
     var params = new URLSearchParams(location.search);
     var state = params.get('state');
@@ -179,8 +194,8 @@
     document.body.setAttribute('data-state', state);
     document.getElementById('mock-help').textContent = HELP[state];
 
-    document.getElementById('sim-success').addEventListener('click', function () {
-      window.location.href = 'welcome-splash.html';
+    document.getElementById('btn-retry').addEventListener('click', function () {
+      window.location.href = 'access-link.html?state=signing-in';
     });
     document.getElementById('btn-continue-as').addEventListener('click', function () {
       window.location.href = 'welcome-splash.html';
