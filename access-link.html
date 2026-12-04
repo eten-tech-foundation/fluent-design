@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Fluent: Opening your link</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
+  <script src="prelogin-nav.js" defer></script>
+  <style>
+    /* ── Access Link Page (web #661, spec D7, D9, D21) ── */
+    :root {
+      --font: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      font-family: var(--font);
+      font-weight: 450;
+      padding: 96px 24px 24px;
+      box-sizing: border-box;
+    }
+
+    .link-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fffffc;
+      border-radius: 6px;
+      padding: 44px 44px 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      color: #1e2a4a;
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    .link-logo { display: flex; justify-content: center; margin: 0 0 20px; }
+    .link-logo img { height: 72px; width: auto; }
+
+    .link-title { font-size: 22px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
+    .link-text { font-size: 15px; line-height: 1.55; color: #4b5877; margin: 0 0 24px; }
+    .link-text strong { color: #1e2a4a; font-weight: 600; }
+
+    /* ── States ── */
+    .state { display: none; }
+    body[data-state="signing-in"] .state-signing-in,
+    body[data-state="switch"] .state-switch,
+    body[data-state="invalid"] .state-invalid { display: block; }
+
+    /* ── Signing In ── */
+    .spinner {
+      width: 36px;
+      height: 36px;
+      margin: 4px auto 20px;
+      border: 3px solid #dfe3ee;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Switch User ── */
+    .btn-primary, .btn-secondary {
+      width: 100%;
+      height: 48px;
+      border-radius: 4px;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border: none; margin-bottom: 12px; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: transparent; color: var(--primary); border: 1px solid #c4cad6; }
+    .btn-secondary:hover { background: var(--muted); }
+
+    /* ── Invalid Link ── */
+    .notice-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: #fdecec;
+      color: #c0392b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Mockup Help Banner ── */
+    .mock-help {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      margin: 0;
+      background: #fffbe6;
+      border-bottom: 1px solid #f0d98a;
+      color: #5c4a00;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+      padding: 8px 16px;
+    }
+    .mock-sim { margin: 18px 0 0; }
+    .mock-sim button {
+      background: none;
+      border: 1px dashed #c4cad6;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-family: var(--font);
+      font-size: 12px;
+      color: #7b869f;
+      cursor: pointer;
+    }
+    .mock-sim button:hover { background: var(--muted); }
+  </style>
+</head>
+<body data-state="signing-in">
+
+  <!-- Mockup Help Banner -->
+  <p class="mock-help" id="mock-help"></p>
+
+  <main class="link-card">
+
+    <!-- Logo -->
+    <div class="link-logo">
+      <img src="images/Fluent-Blue-Icon.svg" alt="Fluent">
+    </div>
+
+    <!-- State: Signing In (valid link, token being exchanged) -->
+    <section class="state state-signing-in" aria-live="polite">
+      <div class="spinner" role="status" aria-label="Loading"></div>
+      <h1 class="link-title">Opening your link</h1>
+      <p class="link-text">One moment while we get you to your project.</p>
+      <!--p class="mock-sim"><button type="button" id="sim-success">Mockup: simulate success</button></p-->
+    </section>
+
+    <!-- State: Switch User (someone else is already signed in on this browser) -->
+    <section class="state state-switch">
+      <h1 class="link-title">Continue as Translator 3?</h1>
+      <p class="link-text">You're signed in as <strong>Kasey Wright</strong>. Continuing replaces that session with <strong>Translator 3</strong> on this browser.</p>
+      <button type="button" class="btn-primary" id="btn-continue-as">Continue as Translator 3</button>
+      <button type="button" class="btn-secondary" id="btn-stay">Stay signed in as Kasey Wright</button>
+    </section>
+
+    <!-- State: Invalid or Revoked Link (no form, no actions) -->
+    <section class="state state-invalid">
+      <div class="notice-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/><path d="m2 2 20 20"/></svg>
+      </div>
+      <h1 class="link-title">This link no longer works.</h1>
+      <p class="link-text">Ask your project manager for a new one.</p>
+    </section>
+
+  </main>
+
+  <script>
+    // ── Access Link ──
+    // Real app: the token is exchanged server-side, then history.replaceState removes it from the address bar.
+    // The route sends Referrer-Policy: no-referrer and loads no third-party scripts (spec D7, D9, D21).
+    // Mockup: ?state=signing-in | switch | invalid picks which state shows.
+    var HELP = {
+      'signing-in': 'Mockup (web #661): valid link, signed-out browser. The user is signed in and lands on their role\'s normal page (the welcome splash first, if it is their first visit).',
+      'switch': 'Mockup (web #661): a different user is already signed in on this browser, so the page asks before replacing the session. If it is the same user, the page goes straight through.',
+      'invalid': 'Mockup (web #661): the link is invalid or has been revoked. Plain message only, no sign-in form.'
+    };
+    var params = new URLSearchParams(location.search);
+    var state = params.get('state');
+    if (!HELP[state]) state = 'signing-in';
+    document.body.setAttribute('data-state', state);
+    document.getElementById('mock-help').textContent = HELP[state];
+
+    document.getElementById('sim-success').addEventListener('click', function () {
+      window.location.href = 'welcome-splash.html';
+    });
+    document.getElementById('btn-continue-as').addEventListener('click', function () {
+      window.location.href = 'welcome-splash.html';
+    });
+    document.getElementById('btn-stay').addEventListener('click', function () {
+      window.location.href = 'manager-dashboard.html';
+    });
+  </script>
+</body>
+</html>
