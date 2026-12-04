@@ -1,6 +1,6 @@
 /* Fluent Mockups — Shared Stylesheet
    Loaded by every mockup page (see header.js script tag order).
-   Tokens are kept in sync with fluent-web-repo/src/index.css — see
+   Tokens are kept in sync with .repos/fluent-web/src/index.css — see
    fluent-web-tokens.css for the full reference set pulled from the real app.
    Component rules below are pulled from what was previously duplicated,
    with drift, across individual page <style> blocks. A page's own <style>
@@ -169,7 +169,7 @@ tbody td { padding: 12px 16px; font-size: 14px; }
 .modal-close { background: none; border: none; cursor: pointer; font-size: 20px; line-height: 1; color: var(--muted-foreground); padding: 0 2px; font-family: var(--font); }
 .modal-close:hover { color: var(--foreground); }
 .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px; }
-.modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; flex-shrink: 0; }
+.modal-footer { padding: 12px 18px; display: flex; justify-content: flex-end; flex-shrink: 0; }
 
 /* ── Progress / Legend ── */
 .progress-bar { width: 100%; height: 10px; border-radius: 99px; overflow: hidden; display: flex; position: relative; }

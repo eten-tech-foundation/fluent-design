@@ -1,7 +1,7 @@
 // Fluent Mockup — Custom Select
 // Native <select> popups render with the OS/browser's own dark-mode
 // preference regardless of the page's light/dark theme, and the real app
-// never uses a native <select> at all (see fluent-web-repo's ui/select.tsx,
+// never uses a native <select> at all (see .repos/fluent-web's ui/select.tsx,
 // a Radix trigger+popover). This file progressively enhances every <select>
 // on the page into that same trigger+dropdown look — matching the pattern
 // create-project.js already established for its Pericope Set/Books fields —

@@ -235,6 +235,54 @@
       font-size: 14px; font-weight: 600; font-family: var(--font); cursor: pointer;
     }
 
+    /* ── Export Milestone Dialog ── */
+    /* WExp: USFM (existing export) and Formatted (BibleGlyph PDF or web page) tabs */
+    #export-modal .modal { width: 640px; }
+    #export-modal .modal-body { gap: 16px; }
+    /* Underline tabs, matching the Add Project User dialog on view-project.html */
+    .export-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+    .export-tab {
+      padding: 8px 16px 10px; margin-bottom: -1px; font-size: 14px; font-weight: 500;
+      color: var(--muted-foreground); cursor: pointer; border: none;
+      border-bottom: 2px solid transparent; background: none; font-family: var(--font);
+    }
+    .export-tab:first-child { padding-left: 0; }
+    .export-tab:hover:not(.active):not(:disabled) { color: var(--foreground); }
+    .export-tab.active { color: var(--foreground); font-weight: 600; border-bottom: 2px solid var(--primary); }
+    .export-tab:disabled { cursor: not-allowed; opacity: 0.6; }
+    .export-panel { display: none; flex-direction: column; gap: 16px; }
+    .export-panel.active { display: flex; }
+    .export-intro { font-size: 13px; color: var(--muted-foreground); margin: 0; }
+    .export-table-wrap { border: 1px solid var(--border); border-radius: var(--radius-sm); max-height: 240px; overflow-y: auto; }
+    .export-table { width: 100%; border-collapse: collapse; }
+    .export-table thead tr { background: var(--card); position: sticky; top: 0; z-index: 1; }
+    .export-table th { padding: 9px 14px; font-size: 13px; font-weight: 600; text-align: left; border-bottom: 1px solid var(--border); }
+    .export-table th:first-child, .export-table td:first-child { width: 36px; text-align: center; }
+    .export-table tbody tr { background: var(--background); border-bottom: 1px solid var(--border); cursor: pointer; }
+    .export-table tbody tr:last-child { border-bottom: none; }
+    .export-table tbody tr:hover { background: var(--muted); }
+    .export-table td { padding: 9px 14px; font-size: 14px; }
+    .export-table td.export-progress { color: var(--muted-foreground); }
+    .export-table input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary); }
+    .export-settings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .export-summary { font-size: 13px; color: var(--muted-foreground); margin: 0; }
+    /* No divider above the footer, matching the real app's dialog footer */
+    #export-modal .modal-footer { justify-content: space-between; align-items: center; gap: 12px; border-top: none; padding-top: 4px; padding-bottom: 18px; }
+    .export-footer-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .export-status { display: none; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+    .export-status.show { display: inline-flex; }
+    .export-status.error { color: var(--destructive); }
+    .export-status.working { color: var(--muted-foreground); }
+    .export-spin { animation: export-spin 0.9s linear infinite; }
+    @keyframes export-spin { to { transform: rotate(360deg); } }
+    #export-modal.open { flex-direction: column; gap: 14px; }
+    .export-dev {
+      font-size: 12px; color: #fff; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
+      padding: 6px 12px; border-radius: 9999px; background: rgba(0,0,0,0.55); border: 1px dashed rgba(255,255,255,0.5);
+    }
+    #export-modal .btn-primary { display: inline-flex; align-items: center; gap: 8px; min-width: 100px; justify-content: center; }
+    #export-modal .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
     /* ── Book Metadata ── */
     .book-accordion { border-radius: var(--radius-sm); overflow: hidden; }
     .book-accordion-item { border-bottom: 1px solid var(--border); }
@@ -370,7 +418,8 @@
           <table class="chapter-table">
             <thead>
               <tr>
-                <th></th>
+                <!-- Select All (WPH): header checkbox, scoped to visible rows -->
+                <th><input type="checkbox" id="select-all-cb" aria-label="Select all chapters" onchange="onSelectAll(this)"></th>
                 <th>Book</th>
                 <th>Chapter</th>
                 <th>Drafter</th>
@@ -523,26 +572,97 @@
         <button class="modal-close" onclick="closeExportModal()">&times;</button>
       </div>
       <div class="modal-body">
-        <table style="width:100%; border-collapse:collapse;">
-          <thead>
-            <tr style="background:var(--card);">
-              <th style="padding:9px 14px; font-size:13px; font-weight:600; border-bottom:1px solid var(--border); text-align:left; width:36px;"><input type="checkbox" checked></th>
-              <th style="padding:9px 14px; font-size:13px; font-weight:600; border-bottom:1px solid var(--border); text-align:left;">Book</th>
-              <th style="padding:9px 14px; font-size:13px; font-weight:600; border-bottom:1px solid var(--border); text-align:right;">Completed Chapters</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style="border-bottom:1px solid var(--border);"><td style="padding:9px 14px; text-align:center;"><input type="checkbox" checked></td><td style="padding:9px 14px; font-size:14px;">Matthew</td><td style="padding:9px 14px; font-size:14px; text-align:right; color:var(--muted-foreground);">1 of 28</td></tr>
-            <tr style="border-bottom:1px solid var(--border);"><td style="padding:9px 14px; text-align:center;"><input type="checkbox" checked></td><td style="padding:9px 14px; font-size:14px;">Mark</td><td style="padding:9px 14px; font-size:14px; text-align:right; color:var(--muted-foreground);">0 of 16</td></tr>
-            <tr style="border-bottom:1px solid var(--border);"><td style="padding:9px 14px; text-align:center;"><input type="checkbox" checked></td><td style="padding:9px 14px; font-size:14px;">Luke</td><td style="padding:9px 14px; font-size:14px; text-align:right; color:var(--muted-foreground);">0 of 24</td></tr>
-            <tr><td style="padding:9px 14px; text-align:center;"><input type="checkbox" checked></td><td style="padding:9px 14px; font-size:14px;">John</td><td style="padding:9px 14px; font-size:14px; text-align:right; color:var(--muted-foreground);">0 of 21</td></tr>
-          </tbody>
-        </table>
+        <!-- Export Milestone Dialog: tabs -->
+        <div class="export-tabs" role="tablist">
+          <button class="export-tab active" role="tab" data-tab="usfm" onclick="switchExportTab('usfm')">USFM</button>
+          <button class="export-tab" role="tab" data-tab="pdf" onclick="switchExportTab('pdf')">Formatted</button>
+        </div>
+
+        <!-- Export Milestone Dialog: USFM tab (existing export, unchanged) -->
+        <div class="export-panel active" id="export-panel-usfm">
+          <div class="export-table-wrap">
+            <table class="export-table" id="export-usfm-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" class="export-select-all" checked></th>
+                  <th>Book</th>
+                  <th>Completed Chapters</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Export Milestone Dialog: Formatted tab (BibleGlyph sample controls; PDF or web page) -->
+        <div class="export-panel" id="export-panel-pdf">
+          <p class="export-intro">Create a PDF or HTML file of the current translation. Chapters with no translated text are left out.</p>
+          <div class="export-table-wrap">
+            <table class="export-table" id="export-pdf-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" class="export-select-all" checked></th>
+                  <th>Book</th>
+                  <th>Completed Chapters</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="export-settings">
+            <div class="field">
+              <label class="field-label" for="pdf-output">Output</label>
+              <select class="form-select" id="pdf-output" onchange="updatePdfSummary()">
+                <option>PDF</option>
+                <option>HTML</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pdf-layout">Layout</label>
+              <select class="form-select" id="pdf-layout">
+                <option>Default</option>
+                <option>One column</option>
+                <option>Two column</option>
+                <option>Booklet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pdf-font">Font</label>
+              <select class="form-select" id="pdf-font">
+                <option>Default</option>
+                <option>Serif</option>
+                <option>Sans serif</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pdf-size">Size</label>
+              <select class="form-select" id="pdf-size">
+                <option>Default</option>
+                <option>A4</option>
+                <option>A5</option>
+                <option>Letter</option>
+              </select>
+            </div>
+          </div>
+          <p class="export-summary" id="pdf-summary"></p>
+        </div>
       </div>
       <div class="modal-footer">
-        <button class="btn-primary" onclick="closeExportModal()">Export</button>
+        <div class="export-footer-left">
+          <span class="export-status working" id="export-working">
+            <svg class="export-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            Generating your export…
+          </span>
+          <span class="export-status error" id="export-error">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            The export could not be generated. Try again.
+          </span>
+        </div>
+        <button class="btn-primary" id="export-submit" onclick="submitExport()">Export</button>
       </div>
     </div>
+    <!-- Dev toggle: simulate a failed generation (mockup only); sits below the dialog, outside the screenshot area -->
+    <label class="export-dev" id="export-dev-fail" style="display:none;" onclick="event.stopPropagation()"><input type="checkbox" id="export-simulate-fail"> Simulate failure (mockup only)</label>
   </div>
 
   <!-- Manage Books Modal -->
@@ -593,9 +713,33 @@
   </div>
 
   <script>
+    // ── Select All ──
+    function visibleChapterCbs() {
+      return [...document.querySelectorAll('.chapter-table tbody tr')]
+        .filter(row => row.style.display !== 'none')
+        .map(row => row.querySelector('.chapter-cb'));
+    }
+
+    function onSelectAll(headerCb) {
+      // Checked or partial → select all visible; fully checked → clear visible
+      const cbs = visibleChapterCbs();
+      const allChecked = cbs.length > 0 && cbs.every(cb => cb.checked);
+      cbs.forEach(cb => { cb.checked = !allChecked; });
+      onChapterCheck();
+    }
+
+    function syncSelectAll() {
+      const headerCb = document.getElementById('select-all-cb');
+      const cbs = visibleChapterCbs();
+      const n = cbs.filter(cb => cb.checked).length;
+      headerCb.checked = cbs.length > 0 && n === cbs.length;
+      headerCb.indeterminate = n > 0 && n < cbs.length;
+    }
+
     function onChapterCheck() {
       const checked = document.querySelectorAll('.chapter-cb:checked');
-      document.getElementById('assign-btn').disabled = checked.length !== 1;
+      document.getElementById('assign-btn').disabled = checked.length === 0;
+      syncSelectAll();
     }
 
     function openAssignModal() {
@@ -624,12 +768,139 @@
       document.getElementById('assign-peer').selectedIndex = 0;
     }
 
+    // ── Export Milestone Dialog ──
+    // WExp: USFM tab keeps the existing export; Formatted tab hosts sample BibleGlyph controls (PDF or web page).
+    // Book-level selection only.
+    const EXPORT_BOOKS = [
+      { id: 'mat', done: 1, total: 28 },
+      { id: 'mrk', done: 0, total: 16 },
+      { id: 'luk', done: 0, total: 24 },
+      { id: 'jhn', done: 0, total: 21 },
+    ];
+    let exportTab = 'usfm';
+    let exportBusy = false;
+    let exportTimer = null;
+
+    function exportBookName(id) {
+      const b = bookMetadata.find(m => m.id === id);
+      return b ? b.name : id;
+    }
+
+    function renderExportTable(tableId) {
+      const tbody = document.querySelector(`#${tableId} tbody`);
+      tbody.innerHTML = EXPORT_BOOKS.map(b => `
+        <tr data-book="${b.id}">
+          <td><input type="checkbox" checked></td>
+          <td>${exportBookName(b.id)}</td>
+          <td class="export-progress">${b.done} of ${b.total}</td>
+        </tr>`).join('');
+      const table = document.getElementById(tableId);
+      const selectAll = table.querySelector('.export-select-all');
+      selectAll.checked = true;
+      selectAll.indeterminate = false;
+      selectAll.onchange = () => {
+        if (exportBusy) return;
+        table.querySelectorAll('tbody input[type="checkbox"]').forEach(cb => { cb.checked = selectAll.checked; });
+        syncExportSelection(tableId);
+      };
+      tbody.querySelectorAll('tr').forEach(row => {
+        const cb = row.querySelector('input');
+        cb.onclick = e => e.stopPropagation();
+        cb.onchange = () => syncExportSelection(tableId);
+        row.onclick = () => { if (exportBusy) return; cb.checked = !cb.checked; syncExportSelection(tableId); };
+      });
+    }
+
+    function exportSelectedCount(tableId) {
+      return document.querySelectorAll(`#${tableId} tbody input[type="checkbox"]:checked`).length;
+    }
+
+    function syncExportSelection(tableId) {
+      const table = document.getElementById(tableId);
+      const all = table.querySelectorAll('tbody input[type="checkbox"]').length;
+      const n = exportSelectedCount(tableId);
+      const selectAll = table.querySelector('.export-select-all');
+      selectAll.checked = n === all;
+      selectAll.indeterminate = n > 0 && n < all;
+      hideExportError();
+      updatePdfSummary();
+      updateExportButton();
+    }
+
+    function updatePdfSummary() {
+      const n = exportSelectedCount('export-pdf-table');
+      const output = document.getElementById('pdf-output').value === 'PDF' ? 'PDF' : 'HTML file';
+      document.getElementById('pdf-summary').textContent =
+        n === 0 ? 'Select at least one book.' :
+        `${n} book${n === 1 ? '' : 's'} · one ${output} · may take up to a minute`;
+    }
+
+    function updateExportButton() {
+      const btn = document.getElementById('export-submit');
+      const tableId = exportTab === 'usfm' ? 'export-usfm-table' : 'export-pdf-table';
+      if (!exportBusy) btn.textContent = exportTab === 'usfm' ? 'Export' : 'Generate';
+      btn.disabled = exportBusy || exportSelectedCount(tableId) === 0;
+    }
+
+    function switchExportTab(tab) {
+      if (exportBusy) return;
+      exportTab = tab;
+      document.querySelectorAll('.export-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      document.getElementById('export-panel-usfm').classList.toggle('active', tab === 'usfm');
+      document.getElementById('export-panel-pdf').classList.toggle('active', tab === 'pdf');
+      document.getElementById('export-dev-fail').style.display = tab === 'pdf' ? 'inline-flex' : 'none';
+      hideExportError();
+      updateExportButton();
+    }
+
+    function hideExportError() {
+      document.getElementById('export-error').classList.remove('show');
+    }
+
+    function setExportBusy(busy) {
+      exportBusy = busy;
+      document.querySelectorAll('.export-tab').forEach(t => { t.disabled = busy; });
+      document.querySelectorAll('#export-modal input[type="checkbox"]:not(#export-simulate-fail)').forEach(cb => { cb.disabled = busy; });
+      document.querySelectorAll('#export-panel-pdf select').forEach(s => { s.disabled = busy; });
+      document.getElementById('export-working').classList.toggle('show', busy);
+      const btn = document.getElementById('export-submit');
+      btn.innerHTML = busy
+        ? `<svg class="export-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Generating…`
+        : '';
+      updateExportButton();
+    }
+
+    function submitExport() {
+      if (exportTab === 'usfm') { closeExportModal(); return; }
+      hideExportError();
+      setExportBusy(true);
+      // Mockup timing: real generation may take up to a minute
+      exportTimer = setTimeout(() => {
+        setExportBusy(false);
+        if (document.getElementById('export-simulate-fail').checked) {
+          document.getElementById('export-error').classList.add('show');
+        } else {
+          // Real app starts the PDF or web page download here
+          closeExportModal();
+        }
+      }, 2500);
+    }
+
     function openExportModal() {
+      clearTimeout(exportTimer);
+      renderExportTable('export-usfm-table');
+      renderExportTable('export-pdf-table');
+      document.getElementById('export-simulate-fail').checked = false;
+      setExportBusy(false);
+      switchExportTab('usfm');
+      updatePdfSummary();
       document.getElementById('export-modal').classList.add('open');
     }
 
     function closeExportModal(e) {
       if (!e || e.target === document.getElementById('export-modal')) {
+        clearTimeout(exportTimer);
+        exportBusy = false;
         document.getElementById('export-modal').classList.remove('open');
       }
     }
@@ -638,7 +909,7 @@
       const value = document.getElementById('book-filter').value;
       document.querySelectorAll('.chapter-table tbody tr').forEach(row => {
         row.style.display = (!value || row.dataset.book === value) ? '' : 'none';
-        if (row.style.display === 'none') row.querySelector('.chapter-cb').checked = false;
+        row.querySelector('.chapter-cb').checked = false; // filter change clears all selections (WPH select-all)
       });
       onChapterCheck();
     }

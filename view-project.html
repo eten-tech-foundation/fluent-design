@@ -13,6 +13,7 @@
   <script src="edit-profile.js" defer></script>
   <script src="create-project.js" defer></script>
   <script src="custom-select.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     /* ── Page layout ── */
     .content { padding: 18px 20px; display: flex; flex-direction: column; height: calc(100vh - 56px); }
@@ -494,7 +495,7 @@
     .scope-warning svg { flex-shrink: 0; margin-top: 1px; }
     .modal-footer {
       display: flex; justify-content: flex-end; gap: 10px;
-      padding: 16px 24px 20px; border-top: 1px solid var(--border); flex-shrink: 0;
+      padding: 16px 24px 20px; flex-shrink: 0;
     }
     .btn-cancel {
       height: 36px; padding: 0 18px; border: 1px solid var(--border);
@@ -593,6 +594,88 @@
     .modal-body .tab.active {
       color: var(--foreground); font-weight: 600; border-bottom: 2px solid var(--primary);
     }
+
+    /* ── Invite by Link tab (PL Users, fluent-web#663) ── */
+    .il-helper { font-size: 13px; color: var(--muted-foreground); line-height: 1.5; padding: 14px 0 2px; margin: 0; }
+    .il-error { display: none; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: #dc2626; }
+    .il-error.show { display: flex; }
+    .form-input.il-invalid { border-color: #dc2626; }
+    .il-success { padding: 18px 0 4px; }
+    .il-success-line { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.5; }
+    .il-success-line svg { flex-shrink: 0; margin-top: 2px; color: #16a34a; }
+    .il-success-sub { font-size: 13px; color: var(--muted-foreground); line-height: 1.5; margin: 6px 0 16px; }
+    .il-qr {
+      width: 184px; height: 184px; margin: 0 auto 16px; padding: 12px; box-sizing: border-box;
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .il-qr img, .il-qr canvas { width: 160px !important; height: 160px !important; }
+    .il-qr-fallback { font-size: 12px; color: #666; text-align: center; }
+    .il-link-row { display: flex; gap: 8px; }
+    .il-link-row .form-input { flex: 1; min-width: 0; font-size: 13px; color: var(--foreground); }
+    .il-copy-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; flex-shrink: 0; }
+    .il-note { font-size: 12px; color: var(--muted-foreground); line-height: 1.5; margin: 10px 0 0; }
+
+    /* ── Access link badge (PL Users, fluent-web#663) ── */
+    .access-link-badge {
+      display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; vertical-align: middle;
+      padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+      background: #e0e6f5; color: var(--foreground);
+      border: 1px solid transparent; font-family: var(--font); line-height: 1.4; cursor: pointer;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .access-link-badge:hover { background: #cfd9f0; border-color: #a9b8db; }
+    .access-link-badge:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .dark .access-link-badge { background: #2a3448; }
+    .dark .access-link-badge:hover { background: #354263; border-color: #4a5a80; }
+    .il-success-line svg.il-icon-link { color: var(--primary); }
+    .il-notice {
+      display: none; margin: 0 0 14px; padding: 8px 12px; border-radius: var(--radius-sm);
+      font-size: 13px; line-height: 1.5; background: #e8effc; color: var(--foreground);
+    }
+    .il-notice.show { display: block; }
+    .dark .il-notice { background: #22304a; }
+
+    /* ── Access Link dialog management (PL Users, fluent-web#664) ── */
+    .users-table tr.pl-revoked td:first-child { color: var(--muted-foreground); }
+    .revoked-badge {
+      display: inline-flex; align-items: center; margin-left: 8px; vertical-align: middle;
+      padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+      border: 1px solid var(--border); color: var(--muted-foreground); background: transparent;
+      font-family: var(--font); line-height: 1.4; cursor: pointer; transition: background 0.1s;
+    }
+    .revoked-badge:hover { background: var(--muted); color: var(--foreground); }
+    .revoked-badge:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .il-success-line .il-icon-btn svg { color: inherit; margin-top: 0; }
+    .il-success-line svg.il-icon-revoked { color: var(--muted-foreground); }
+    .il-icon-btn {
+      background: none; border: none; cursor: pointer; padding: 3px; margin-left: 2px; border-radius: 4px;
+      color: var(--muted-foreground); display: inline-flex; vertical-align: middle;
+    }
+    .il-icon-btn:hover { color: var(--foreground); background: var(--muted); }
+    .il-rename { display: none; }
+    .il-rename.show { display: block; }
+    .il-rename-row { display: flex; gap: 8px; }
+    .il-rename-row .form-input { flex: 1; min-width: 0; }
+    .il-rename-row .btn-primary, .il-rename-row .btn-cancel { height: 38px; flex-shrink: 0; }
+    .il-revoked-msg { display: none; font-size: 13px; color: var(--muted-foreground); line-height: 1.5; margin: 6px 0 4px; }
+    .il-manage { display: none; margin-right: auto; align-items: center; gap: 2px; }
+    .il-manage.show { display: flex; }
+    .il-text-btn {
+      background: none; border: none; padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer;
+      font-size: 13px; font-weight: 600; font-family: var(--font); color: var(--muted-foreground);
+    }
+    .il-text-btn:hover { background: var(--muted); color: var(--foreground); }
+    .il-text-btn.danger { color: var(--destructive); }
+    .il-text-btn.danger:hover { background: #fdecec; color: var(--destructive); }
+    .dark .il-text-btn.danger:hover { background: #3a2226; }
+    .il-confirm {
+      display: none; flex: 1; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; line-height: 1.5;
+      background: var(--warning); color: var(--warning-banner-foreground); border: 1px solid var(--warning-border);
+    }
+    .il-confirm.show { display: flex; }
+    .il-confirm-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
 
     .dark .ie-form-input { background: var(--popover); border-color: var(--border);}
     
@@ -763,6 +846,13 @@
                     <div class="role-indicator"><span>Translator</span><span class="role-caret"></span></div>
                   </td>
                   <td class="td-action"><button class="trash-btn" onclick="requestRemoveUser(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></td>
+                </tr>
+                <tr data-assignments="1" data-kind="project_level">
+                  <td>Yohana M<button type="button" class="access-link-badge" title="Show access link" onclick="showAccessLink(this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Access link</button></td>
+                  <td class="role-cell editable" data-user-id="6">
+                    <div class="role-indicator"><span>Translator</span><span class="role-caret"></span></div>
+                  </td>
+                  <td class="td-action"></td>
                 </tr>
                 <tr data-assignments="0">
                   <td>Chad W</td>
@@ -1011,13 +1101,14 @@
   <div class="modal-backdrop" id="add-user-modal" onclick="closeAddUserModal(event)">
     <div class="modal modal--form" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <span class="modal-title">Add Project User</span>
+        <span class="modal-title" id="add-user-modal-title">Add Project User</span>
         <button class="modal-close" onclick="closeAddUserModal()">&times;</button>
       </div>
       <div class="modal-body">
         <div class="tab-bar">
           <button class="tab active" id="existing-user-tab" onclick="switchToAddUserTab('existing')">Existing User</button>
           <button class="tab" id="invite-email-tab" onclick="switchToAddUserTab('invite')">Invite by Email</button>
+          <button class="tab" id="invite-link-tab" onclick="switchToAddUserTab('link')">Invite by Link</button>
         </div>
 
         <div id="existing-user-content">
@@ -1061,8 +1152,74 @@
             </select>
           </div>
         </div>
+
+        <!-- Invite by Link tab (PL Users, fluent-web#663) -->
+        <div id="invite-link-content" style="display: none;">
+          <p class="il-helper">For someone without an email address. They sign in with a link or QR code you share, with no email or password.</p>
+          <div class="form-field">
+            <label class="form-label" for="invite-link-name"><span class="req">*</span>Display Name</label>
+            <input type="text" class="form-input ie-form-input" id="invite-link-name" placeholder="e.g. Yohana M, Team 2, Tablet 3" oninput="onInviteLinkInput()">
+            <div class="il-error" id="invite-link-name-error">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span id="invite-link-name-error-text"></span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="invite-link-role"><span class="req">*</span>Role</label>
+            <select class="form-select" id="invite-link-role">
+              <option value="Translator" selected>Translator</option>
+              <option value="Observer">Observer</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Access Link view: "added" after Create (#663); "show" / "revoked" from the row badge (#664).
+             Filled by renderAccessLinkView(). -->
+        <div id="invite-link-success" class="il-success" style="display: none;">
+          <div class="il-success-line" id="il-success-line"></div>
+          <div class="il-rename" id="il-rename">
+            <label class="form-label" for="il-rename-input"><span class="req">*</span>Display Name</label>
+            <div class="il-rename-row">
+              <input type="text" class="form-input ie-form-input" id="il-rename-input" oninput="onIlRenameInput()">
+              <button class="btn-cancel" onclick="cancelIlRename()">Cancel</button>
+              <button class="btn-primary" id="il-rename-save" onclick="saveIlRename()">Save</button>
+            </div>
+            <div class="il-error" id="il-rename-error">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span id="il-rename-error-text"></span>
+            </div>
+          </div>
+          <p class="il-revoked-msg" id="il-revoked-msg">This person can't sign in. Their old link no longer works. Restoring access creates a new link.</p>
+          <div id="il-link-block">
+            <p class="il-success-sub">Have them scan the QR code on their device, or send them the link.</p>
+            <div class="il-notice" id="il-notice"></div>
+            <div class="il-qr" id="il-qr"></div>
+            <div class="il-link-row">
+              <input type="text" class="form-input ie-form-input" id="il-link-url" readonly onclick="this.select()">
+              <button class="btn-cancel il-copy-btn" id="il-copy-btn" onclick="copyInviteLink()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="il-copy-label">Copy</span>
+              </button>
+            </div>
+            <p class="il-note">Anyone with this link can sign in as <span id="il-note-name"></span>. Click their "Access link" badge on the Project Team card to see it again.</p>
+          </div>
+          <div class="il-notice" id="il-revoked-notice"></div>
+        </div>
       </div>
       <div class="modal-footer">
+        <!-- Access Link management (#664): quiet text buttons; destructive actions confirm inline -->
+        <div class="il-manage" id="il-manage">
+          <button class="il-text-btn" onclick="askIlConfirm('regenerate')">Regenerate link</button>
+          <button class="il-text-btn danger" onclick="askIlConfirm('revoke')">Revoke access</button>
+        </div>
+        <div class="il-confirm" id="il-confirm">
+          <span id="il-confirm-text"></span>
+          <div class="il-confirm-actions">
+            <button class="team-banner-confirm" id="il-confirm-btn" onclick="doIlConfirm()"></button>
+            <button class="team-banner-cancel" onclick="cancelIlConfirm()">Cancel</button>
+          </div>
+        </div>
+        <button class="btn-cancel" id="il-close-btn" style="display: none;" onclick="closeAddUserModal()">Close</button>
         <button class="btn-primary" id="save-users-btn" disabled onclick="saveUsers()">Save Users</button>
       </div>
     </div>
@@ -1681,35 +1838,299 @@
       document.getElementById('add-user-panel').classList.remove('open');
       document.getElementById('save-users-btn').disabled = true;
       document.getElementById('add-user-role').selectedIndex = 0;
+      resetInviteLink();
       switchToAddUserTab('existing');
       document.getElementById('add-user-modal').classList.add('open');
     }
 
     function closeAddUserModal(e) {
       if (!e || e.target === document.getElementById('add-user-modal')) {
+        // Closing from the success view still adds the PL User; creation already happened
+        if (pendingPlUser) finishInviteLink();
         document.getElementById('add-user-panel').classList.remove('open');
         document.getElementById('add-user-modal').classList.remove('open');
       }
     }
 
-    function switchToAddUserTab(tab) {
-      const existingContent = document.getElementById('existing-user-content');
-      const inviteContent = document.getElementById('invite-email-content');
-      const existingTab = document.getElementById('existing-user-tab');
-      const inviteTab = document.getElementById('invite-email-tab');
+    const ADD_USER_TABS = {
+      existing: { tab: 'existing-user-tab', content: 'existing-user-content', button: 'Save Users' },
+      invite:   { tab: 'invite-email-tab',  content: 'invite-email-content',  button: 'Save Users' },
+      link:     { tab: 'invite-link-tab',   content: 'invite-link-content',   button: 'Create' }
+    };
+    let activeAddUserTab = 'existing';
 
-      if (tab === 'existing') {
-        existingContent.style.display = 'block';
-        inviteContent.style.display = 'none';
-        existingTab.classList.add('active');
-        inviteTab.classList.remove('active');
-      } else {
-        existingContent.style.display = 'none';
-        inviteContent.style.display = 'block';
-        existingTab.classList.remove('active');
-        inviteTab.classList.add('active');
+    function switchToAddUserTab(tab) {
+      activeAddUserTab = tab;
+      Object.entries(ADD_USER_TABS).forEach(([key, t]) => {
+        document.getElementById(t.content).style.display = key === tab ? 'block' : 'none';
+        document.getElementById(t.tab).classList.toggle('active', key === tab);
+      });
+      const btn = document.getElementById('save-users-btn');
+      btn.textContent = ADD_USER_TABS[tab].button;
+      if (tab === 'existing') btn.disabled = document.querySelectorAll('.add-user-cb:checked').length === 0;
+      else if (tab === 'invite') btn.disabled = false;
+      else btn.disabled = document.getElementById('invite-link-name').value.trim() === '';
+    }
+
+    // ── Invite by Link tab (PL Users, fluent-web#663) ──
+    // Mock only: the real link comes back from the API on create (route /a/:token)
+    const MOCK_LINK_ORIGIN = 'https://fluent-app.example';
+    let pendingPlUser = null;   // created in this dialog, row added on Done/close
+    let linkMode = '';          // '' (tabs) | 'added' | 'show' | 'revoked'
+    let linkRow = null;         // Project Team row being managed (#664)
+    let ilConfirmAction = null; // 'regenerate' | 'revoke'
+
+    function resetInviteLink() {
+      pendingPlUser = null;
+      linkMode = '';
+      linkRow = null;
+      ilConfirmAction = null;
+      document.getElementById('add-user-modal-title').textContent = 'Add Project User';
+      const name = document.getElementById('invite-link-name');
+      name.value = '';
+      name.classList.remove('il-invalid');
+      document.getElementById('invite-link-name-error').classList.remove('show');
+      document.getElementById('invite-link-role').value = 'Translator';
+      document.getElementById('invite-link-success').style.display = 'none';
+      document.querySelector('#add-user-modal .tab-bar').style.display = '';
+      document.getElementById('il-qr').innerHTML = '';
+      document.getElementById('il-rename').classList.remove('show');
+      setLinkFooter('tabs');
+    }
+
+    function onInviteLinkInput() {
+      const name = document.getElementById('invite-link-name');
+      name.classList.remove('il-invalid');
+      document.getElementById('invite-link-name-error').classList.remove('show');
+      document.getElementById('save-users-btn').disabled = name.value.trim() === '';
+    }
+
+    function createInviteLink() {
+      const nameInput = document.getElementById('invite-link-name');
+      const name = nameInput.value.trim();
+      const role = document.getElementById('invite-link-role').value;
+      if (!name) return;
+      if (isPlNameTaken(name)) {
+        nameInput.classList.add('il-invalid');
+        document.getElementById('invite-link-name-error-text').textContent = dupNameMessage(name);
+        document.getElementById('invite-link-name-error').classList.add('show');
+        document.getElementById('save-users-btn').disabled = true;
+        return;
+      }
+      const url = mockAccessLinkUrl();
+      pendingPlUser = { name, role, url };
+      renderAccessLinkView('added', name, role, url);
+    }
+
+    function mockAccessLinkUrl() {
+      const token = Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
+      return `${MOCK_LINK_ORIGIN}/a/${token}`;
+    }
+
+    // Mirrors the API's 409: display names are unique among PL Users in the project, case-insensitive
+    function isPlNameTaken(name, exceptRow) {
+      return [...document.querySelectorAll('.users-table tr[data-kind="project_level"]')]
+        .filter(tr => tr !== exceptRow)
+        .some(tr => plRowName(tr).toLowerCase() === name.toLowerCase());
+    }
+    function dupNameMessage(name) {
+      return `"${name}" is already used by someone with an access link in this project. Choose a different name.`;
+    }
+    function plRowName(row) { return row.querySelector('td:first-child').firstChild.textContent.trim(); }
+    function plRowRole(row) { return row.querySelector('.role-indicator span').textContent.trim(); }
+
+    const IL_ICON_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+    const IL_ICON_LINK = '<svg class="il-icon-link" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+    const IL_ICON_REVOKED = '<svg class="il-icon-revoked" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>';
+    const IL_PENCIL = '<button class="il-icon-btn" title="Rename" aria-label="Rename" onclick="startIlRename()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>';
+
+    // Footer states: tabs | added | show | confirm | revoked
+    function setLinkFooter(state) {
+      const save = document.getElementById('save-users-btn');
+      document.getElementById('il-manage').classList.toggle('show', state === 'show');
+      document.getElementById('il-confirm').classList.toggle('show', state === 'confirm');
+      document.getElementById('il-close-btn').style.display = state === 'revoked' ? '' : 'none';
+      save.style.display = state === 'confirm' ? 'none' : '';
+      if (state === 'added' || state === 'show') { save.textContent = 'Done'; save.disabled = false; }
+      if (state === 'revoked') { save.textContent = 'Restore access'; save.disabled = false; }
+    }
+
+    // Shared Access Link view. mode: 'added' (right after Create), 'show' (active PL User), 'revoked'
+    function renderAccessLinkView(mode, name, role, url, notice) {
+      linkMode = mode;
+      activeAddUserTab = 'link';
+      document.querySelector('#add-user-modal .tab-bar').style.display = 'none';
+      Object.values(ADD_USER_TABS).forEach(t => { document.getElementById(t.content).style.display = 'none'; });
+      document.getElementById('invite-link-success').style.display = 'block';
+      document.getElementById('il-rename').classList.remove('show');
+      document.getElementById('add-user-modal-title').textContent = mode === 'added' ? 'Add Project User' : 'Access Link';
+
+      // Header line: icon + name/role (+ pencil to rename when managing)
+      const line = document.getElementById('il-success-line');
+      line.style.display = '';
+      line.innerHTML = mode === 'added' ? IL_ICON_CHECK : mode === 'revoked' ? IL_ICON_REVOKED : IL_ICON_LINK;
+      const text = document.createElement('span');
+      const strong = document.createElement('strong');
+      strong.textContent = name;
+      text.appendChild(strong);
+      if (mode === 'added') text.append(` was added to the project as ${role === 'Observer' ? 'an Observer' : 'a Translator'}.`);
+      else if (mode === 'revoked') text.append(` (${role}) · Access revoked`);
+      else { text.append(` (${role})`); text.insertAdjacentHTML('beforeend', IL_PENCIL); }
+      line.appendChild(text);
+
+      const revoked = mode === 'revoked';
+      document.getElementById('il-link-block').style.display = revoked ? 'none' : '';
+      document.getElementById('il-revoked-msg').style.display = revoked ? 'block' : 'none';
+      const noticeEl = document.getElementById(revoked ? 'il-revoked-notice' : 'il-notice');
+      const otherNotice = document.getElementById(revoked ? 'il-notice' : 'il-revoked-notice');
+      otherNotice.classList.remove('show');
+      noticeEl.textContent = notice || '';
+      noticeEl.classList.toggle('show', !!notice);
+
+      if (!revoked) {
+        document.getElementById('il-note-name').textContent = name;
+        document.getElementById('il-link-url').value = url;
+        document.getElementById('il-copy-label').textContent = 'Copy';
+        const qr = document.getElementById('il-qr');
+        qr.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qr, { text: url, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M });
+        } else {
+          qr.innerHTML = '<span class="il-qr-fallback">QR code<br>(library not loaded)</span>';
+        }
+      }
+      setLinkFooter(mode);
+    }
+
+    // ── Access Link dialog management (PL Users, fluent-web#664) ──
+    // Badge click opens this. Opening it reveals the link, so the API logs access_link.viewed (spec D22).
+    function showAccessLink(badge) { openAccessLinkForRow(badge.closest('tr')); }
+
+    function openAccessLinkForRow(row, notice) {
+      if (!row.dataset.link) row.dataset.link = mockAccessLinkUrl(); // seeded rows get a link on first view
+      openAddUserModal();
+      linkRow = row;
+      renderRowLinkView(notice);
+    }
+
+    function renderRowLinkView(notice) {
+      const revoked = linkRow.dataset.status === 'revoked';
+      renderAccessLinkView(revoked ? 'revoked' : 'show', plRowName(linkRow), plRowRole(linkRow), linkRow.dataset.link, notice);
+    }
+
+    function askIlConfirm(action) {
+      ilConfirmAction = action;
+      const name = plRowName(linkRow);
+      document.getElementById('il-confirm-text').textContent = action === 'regenerate'
+        ? `Create a new link for ${name}? The current link will stop working, and any device using it will be signed out.`
+        : `Revoke ${name}'s access? Their link will stop working, and any device using it will be signed out. You can restore access later with a new link.`;
+      document.getElementById('il-confirm-btn').textContent = action === 'regenerate' ? 'Regenerate' : 'Revoke';
+      setLinkFooter('confirm');
+    }
+
+    function cancelIlConfirm() {
+      ilConfirmAction = null;
+      setLinkFooter(linkMode);
+    }
+
+    function doIlConfirm() {
+      const action = ilConfirmAction;
+      ilConfirmAction = null;
+      if (action === 'regenerate') {
+        linkRow.dataset.link = mockAccessLinkUrl();
+        renderRowLinkView('New link created. The old link no longer works, and devices that used it were signed out.');
+      } else if (action === 'revoke') {
+        setPlRevoked(linkRow, true);
+        renderRowLinkView('Access revoked. Devices that used the link were signed out.');
       }
     }
+
+    function restoreFromDialog() {
+      setPlRevoked(linkRow, false);
+      linkRow.dataset.link = mockAccessLinkUrl();
+      renderRowLinkView('Access restored with a new link. The old link still doesn\'t work.');
+    }
+
+    function setPlRevoked(row, revoked) {
+      row.dataset.status = revoked ? 'revoked' : 'active';
+      row.classList.toggle('pl-revoked', revoked);
+      const nameCell = row.querySelector('td:first-child');
+      nameCell.querySelector('.access-link-badge, .revoked-badge').remove();
+      nameCell.insertAdjacentHTML('beforeend', revoked ? REVOKED_BADGE : ACCESS_LINK_BADGE);
+      const roleCell = row.querySelector('.role-cell');
+      roleCell.classList.toggle('editable', !revoked);
+      roleCell.classList.toggle('read-only', revoked);
+    }
+
+    // Rename happens inline in the dialog header
+    function startIlRename() {
+      document.getElementById('il-success-line').style.display = 'none';
+      const input = document.getElementById('il-rename-input');
+      input.value = plRowName(linkRow);
+      input.classList.remove('il-invalid');
+      document.getElementById('il-rename-error').classList.remove('show');
+      document.getElementById('il-rename-save').disabled = false;
+      document.getElementById('il-rename').classList.add('show');
+      input.focus();
+      input.select();
+    }
+    function cancelIlRename() {
+      document.getElementById('il-rename').classList.remove('show');
+      document.getElementById('il-success-line').style.display = '';
+    }
+    function onIlRenameInput() {
+      const input = document.getElementById('il-rename-input');
+      input.classList.remove('il-invalid');
+      document.getElementById('il-rename-error').classList.remove('show');
+      document.getElementById('il-rename-save').disabled = input.value.trim() === '';
+    }
+    function saveIlRename() {
+      const input = document.getElementById('il-rename-input');
+      const name = input.value.trim();
+      if (!name) return;
+      if (isPlNameTaken(name, linkRow)) {
+        input.classList.add('il-invalid');
+        document.getElementById('il-rename-error-text').textContent = dupNameMessage(name);
+        document.getElementById('il-rename-error').classList.add('show');
+        document.getElementById('il-rename-save').disabled = true;
+        return;
+      }
+      linkRow.querySelector('td:first-child').firstChild.textContent = name;
+      renderRowLinkView();
+    }
+
+    function copyInviteLink() {
+      const url = document.getElementById('il-link-url').value;
+      const done = () => {
+        document.getElementById('il-copy-label').textContent = 'Copied';
+        setTimeout(() => { document.getElementById('il-copy-label').textContent = 'Copy'; }, 2000);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done);
+      else { document.getElementById('il-link-url').select(); document.execCommand('copy'); done(); }
+    }
+
+    function finishInviteLink() {
+      const { name, role, url } = pendingPlUser;
+      pendingPlUser = null;
+      nextUserId += 1;
+      const row = document.createElement('tr');
+      row.dataset.assignments = '0';
+      row.dataset.kind = 'project_level';
+      row.dataset.link = url;
+      const nameCell = document.createElement('td');
+      nameCell.textContent = name;
+      nameCell.insertAdjacentHTML('beforeend', ACCESS_LINK_BADGE);
+      row.appendChild(nameCell);
+      row.insertAdjacentHTML('beforeend', `
+        <td class="role-cell editable" data-user-id="${nextUserId}">
+          <div class="role-indicator"><span>${role}</span><span class="role-caret"></span></div>
+        </td>
+        <td class="td-action"></td>`);
+      document.querySelector('.users-table tbody').appendChild(row);
+    }
+
+    const REVOKED_BADGE = '<button type="button" class="revoked-badge" title="Restore access" onclick="showAccessLink(this)">Revoked</button>';
+    const ACCESS_LINK_BADGE = '<button type="button" class="access-link-badge" title="Show access link" onclick="showAccessLink(this)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Access link</button>';
 
     function toggleAddUserDropdown(e) {
       e.stopPropagation();
@@ -1738,7 +2159,13 @@
     }
 
     function saveUsers() {
-      const existingTabActive = document.getElementById('existing-user-content').style.display !== 'none';
+      if (activeAddUserTab === 'link') {
+        if (linkMode === 'revoked') restoreFromDialog();      // Restore access
+        else if (linkMode) closeAddUserModal();              // Done on the link view
+        else createInviteLink();
+        return;
+      }
+      const existingTabActive = activeAddUserTab === 'existing';
 
       if (existingTabActive) {
         const checked = [...document.querySelectorAll('.add-user-cb:checked')];
@@ -1782,7 +2209,7 @@
 
     // ── Role editing ──
     const ROLE_OPTIONS = ['Project Manager', 'Translator', 'Observer'];
-    let nextUserId = 5;
+    let nextUserId = 6; // ids 1-6 seeded in the Project Team table
     let openDropdown = null;
 
     function closeRoleDropdown() {
@@ -1797,7 +2224,11 @@
       const dropdown = document.createElement('div');
       dropdown.className = 'role-dropdown open';
 
-      ROLE_OPTIONS.forEach(role => {
+      // PL Users can only be Translator or Observer (API rejects Project Manager)
+      const isPlUser = cell.closest('tr').dataset.kind === 'project_level';
+      const options = isPlUser ? ROLE_OPTIONS.filter(r => r !== 'Project Manager') : ROLE_OPTIONS;
+
+      options.forEach(role => {
         const option = document.createElement('div');
         option.className = 'role-option';
         option.textContent = role;
