@@ -59,7 +59,7 @@ export const otherProjects = [
     name: 'Río de Vida',
     target: 'Quechua (Cusco)',
     verses: [1030, 2451] as const,
-    books: ['Acts'],
+    books: ['Acts', 'Romans', '1 Corinthians', '2 Corinthians', 'Galatians', 'Ephesians', 'Philippians'],
     lastActivity: 'Yesterday',
     team: ['MQ', 'JT'],
   },

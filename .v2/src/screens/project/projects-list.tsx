@@ -1,4 +1,7 @@
+import { PlusIcon } from '@phosphor-icons/react';
+
 import { Avatar, AvatarFallback, AvatarStack } from '@/components/fluent/avatar';
+import { Button } from '@/components/fluent/button';
 import { type Segment, SegmentedBar } from '@/components/fluent/segmented-bar';
 import { toast } from '@/components/fluent/toaster';
 
@@ -88,7 +91,13 @@ export function ProjectsList({ chapters, onOpen }: { chapters: Chapter[]; onOpen
 
   return (
     <div className='flex flex-col gap-8'>
-      <h1 className='text-display'>Projects</h1>
+      <div className='flex items-center justify-between gap-4'>
+        <h1 className='text-display'>Projects</h1>
+        <Button onClick={() => toast.info('Opens the existing Create Project dialog')}>
+          <PlusIcon />
+          New project
+        </Button>
+      </div>
       <div className='overflow-x-auto'>
         <table className='w-full text-start text-body-sm'>
           <thead className='text-overline text-fg-secondary'>
