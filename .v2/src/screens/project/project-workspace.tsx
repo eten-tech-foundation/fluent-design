@@ -163,6 +163,8 @@ function AppSidebar({ reviews, onProjects }: { reviews: number; onProjects: () =
           <DropdownMenuContent className='w-56' side='top'>
             <DropdownMenuLabel>{memberName(me)}</DropdownMenuLabel>
             <DropdownMenuItem>Profile</DropdownMenuItem>
+            {/* Not wired up yet; will open the Settings dialog. */}
+            <DropdownMenuItem>Settings</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant='danger'>Sign out</DropdownMenuItem>
           </DropdownMenuContent>
