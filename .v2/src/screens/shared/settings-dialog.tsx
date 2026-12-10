@@ -1,5 +1,5 @@
 import { BookOpenTextIcon, SparkleIcon, UserIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Avatar, AvatarFallback } from '@/components/fluent/avatar';
 import { Button } from '@/components/fluent/button';
@@ -256,10 +256,18 @@ export function SettingsDialog({
   const [aiEnabled, setAiEnabled] = useState(true);
   const [display, setDisplay] = useState<ScriptureDisplay>('verse');
   const current = sections.find(s => s.value === section)!;
+  const panelRef = useRef<HTMLDivElement>(null);
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent
+        // Focus the panel itself on open instead of the first tab, so the selected tab doesn't
+        // open with a keyboard focus ring. Tab still moves straight into the section menu.
+        onOpenAutoFocus={event => {
+          event.preventDefault();
+          panelRef.current?.focus();
+        }}
+        ref={panelRef}
         className='h-[min(40rem,calc(100dvh-2rem))] max-w-3xl gap-0 overflow-hidden p-0'
         closeLabel='Close settings'
       >
@@ -275,7 +283,8 @@ export function SettingsDialog({
             <DialogDescription className='sr-only'>
               Your profile and app preferences.
             </DialogDescription>
-            <TabsList className='gap-1 overflow-x-auto border-b-0 sm:flex-col sm:items-stretch'>
+            {/* Padding gives the focus ring room; a scrolling list would otherwise clip it. */}
+            <TabsList className='-m-1 gap-1 overflow-x-auto border-b-0 p-1 sm:flex-col sm:items-stretch sm:overflow-visible'>
               {sections.map(({ value, label, icon: Icon }) => (
                 <TabsTrigger
                   className='mb-0 h-9 justify-start rounded-control border-b-0 px-3 hover:bg-surface-sunken data-[state=active]:bg-surface-highlight data-[state=active]:shadow-raised'
