@@ -84,6 +84,7 @@ import {
   withNotes,
 } from './data';
 import { ExportDialog } from './export-dialog';
+import { SettingsDialog } from '../shared/settings-dialog';
 import { PassageRail } from './passage-rail';
 import { ProjectOverview } from './project-overview';
 import { ProjectsList } from './projects-list';
@@ -105,7 +106,9 @@ function notInExample(name: string) {
 
 function AppSidebar({ reviews, onProjects }: { reviews: number; onProjects: () => void }) {
   const self = members.find(member => member.initials === me);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   return (
+    <>
     <Sidebar closeLabel='Close' label='Navigation'>
       <SidebarHeader>
         <span className='truncate text-title'>fluent</span>
@@ -162,15 +165,27 @@ function AppSidebar({ reviews, onProjects }: { reviews: number; onProjects: () =
           </DropdownMenuTrigger>
           <DropdownMenuContent className='w-56' side='top'>
             <DropdownMenuLabel>{memberName(me)}</DropdownMenuLabel>
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            {/* Not wired up yet; will open the Settings dialog. */}
-            <DropdownMenuItem>Settings</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>Settings</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant='danger'>Sign out</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarFooter>
     </Sidebar>
+    {/* Outside the menu, so the dialog stays open after the menu closes */}
+    <SettingsDialog
+      onOpenChange={setSettingsOpen}
+      open={settingsOpen}
+      user={{
+        initials: me,
+        email: 'thomas@example.org',
+        displayName: self?.name ?? '',
+        firstName: self?.name ?? '',
+        lastName: 'Hart',
+        role: self ? roles[self.role] : '',
+      }}
+    />
+    </>
   );
 }
 
