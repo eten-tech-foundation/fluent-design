@@ -90,6 +90,9 @@ import {
 import { ExportDialog } from './export-dialog';
 import { SettingsDialog } from '../shared/settings-dialog';
 import { PassageRail } from './passage-rail';
+
+/** Notifications don't exist yet, so the top bar bell is hidden. Set true to bring it back. */
+const SHOW_NOTIFICATIONS = false;
 import { ProjectOverview } from './project-overview';
 import { ProjectsList } from './projects-list';
 import { TeamPanel } from './team-panel';
@@ -264,16 +267,18 @@ function TopBar({
           ) : null}
         </BreadcrumbList>
       </Breadcrumb>
-      <div className='ms-auto flex items-center gap-2'>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton label='Notifications' onClick={() => toast.info('No new notifications')}>
-              <BellIcon />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent>Notifications</TooltipContent>
-        </Tooltip>
-      </div>
+      {SHOW_NOTIFICATIONS && (
+        <div className='ms-auto flex items-center gap-2'>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton label='Notifications' onClick={() => toast.info('No new notifications')}>
+                <BellIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent>Notifications</TooltipContent>
+          </Tooltip>
+        </div>
+      )}
     </AppShellHeader>
   );
 }
