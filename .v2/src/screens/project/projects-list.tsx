@@ -93,7 +93,7 @@ export function ProjectsList({ chapters, onOpen }: { chapters: Chapter[]; onOpen
     <div className='flex flex-col gap-8'>
       <div className='flex items-center justify-between gap-4'>
         <h1 className='text-display'>Projects</h1>
-        <Button onClick={() => toast.info('Opens the existing Create Project dialog')}>
+        <Button onClick={() => toast.info('Opens the existing Create Project dialog')} tone='neutral'>
           <PlusIcon />
           New project
         </Button>
