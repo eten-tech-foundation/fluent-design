@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, RouterProvider } from 'react-router';
 
+import { AcceptInvitationPage, ResetPasswordPage, SignInPage } from '@/screens/auth/auth-pages';
 import { PassageReview } from '@/screens/passage/passage-review';
 import { ProjectWorkspace } from '@/screens/project/project-workspace';
 import { BrokenPage, ErrorPage, NotFoundPage } from '@/screens/status/status-page';
@@ -16,6 +17,9 @@ const router = createHashRouter([
     children: [
       { path: '/', element: <ProjectWorkspace /> },
       { path: '/passage', element: <PassageReview /> },
+      { path: '/login', element: <SignInPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
+      { path: '/accept-invitation', element: <AcceptInvitationPage /> },
       { path: '/error', element: <BrokenPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
