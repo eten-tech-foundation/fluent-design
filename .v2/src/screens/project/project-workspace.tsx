@@ -183,9 +183,11 @@ function AppSidebar({ reviews, onProjects }: { reviews: number; onProjects: () =
               Settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <SignOutIcon className='rtl:-scale-x-100' />
-              Log out
+            <DropdownMenuItem asChild>
+              <Link to='/login'>
+                <SignOutIcon className='rtl:-scale-x-100' />
+                Log out
+              </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
