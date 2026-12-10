@@ -10,6 +10,27 @@ This note was last modified at `= this.file.mtime` (`=round((date(now) - this.fi
 
 Design reference files for the Fluent web application. Source: `eten-tech-foundation/fluent-web`.
 
+- This repo publishes two mockup sets to GitHub Pages on every push to `main` (via `.github/workflows/pages.yml`):
+  - **V1** (current app look, plain HTML at the repo root): https://eten-tech-foundation.github.io/fluent-design/
+  - **V2** (new design system, React app in `.v2/`): https://eten-tech-foundation.github.io/fluent-design/v2/
+- Everything below "V2 Mockups" describes V1.
+
+## V2 Mockups
+
+- **Where:** `.v2/` (dot folder so Obsidian skips its `node_modules`; Finder hides it, `Cmd + Shift + .` shows it)
+- **Stack:** Vite, React 18, TypeScript, Tailwind v4, hash routes (`#/passage`) so deep links work on GitHub Pages
+- **Components:** installed from the Fluent UI registry at https://ui.fluent.bible (docs and component APIs live there; setup in [[Fluent-UI-Registry-Setup]])
+  - Kit files: `src/components/fluent`, `src/lib/fluent`, `src/styles/fluent`; never edit them in place, wrap them
+  - Add or update: `pnpm dlx shadcn@latest add @fluent/<name>` from `.v2/` (add `--overwrite` to pull a newer version)
+- **Screens:** `src/screens/<screen>/`, with fake data in a `data.ts` beside the screen; routes are registered in `src/main.tsx`
+- **Current screens:**
+  - `#/` Projects list, project overview, book tabs, team panel, assign and export dialogs (ported from the registry's project example)
+  - `#/passage` Passage review with community notes (ported from the registry's passage example)
+- **Preview on the Mac:** `cd .v2 && pnpm install && pnpm dev`, then open http://localhost:5173/fluent-design/v2/
+- **Before pushing:** `pnpm build` in `.v2/` (it also typechecks); a broken V2 build stops V1 from publishing too
+- **Local only:** `.v2/pnpm-workspace.yaml` (installs native binaries for both the Mac and the container) is gitignored; if it's missing, copy it from `/.repos/fluent-ui-registry`
+- V1 conventions below (`header.js`, Inter, the V1 tokens) do not apply to V2
+
 ## Files
 
 - [[fluent-web-tokens.css]] — full CSS custom property color system, light + dark mode, radius/spacing tokens

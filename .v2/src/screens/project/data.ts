@@ -25,6 +25,9 @@ export interface Member {
 
 export const me = 'TH';
 
+/** The signed-in person's organization, shown in the account menu. */
+export const organization = 'Pacific Translation Team';
+
 export const members: Member[] = [
   { initials: 'TH', name: 'Thomas', role: 'manager' },
   { initials: 'AR', name: 'Ana R.', role: 'translator' },

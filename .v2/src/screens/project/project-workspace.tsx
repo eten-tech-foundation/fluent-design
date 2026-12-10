@@ -4,6 +4,9 @@ import {
   ChartBarIcon,
   ChatCircleTextIcon,
   FolderSimpleIcon,
+  GearSixIcon,
+  SignOutIcon,
+  UsersThreeIcon,
 } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { useState } from 'react';
@@ -77,6 +80,7 @@ import {
   memberName,
   members,
   openWork,
+  organization,
   passagesOf,
   peerCheckerLocked,
   project,
@@ -163,11 +167,26 @@ function AppSidebar({ reviews, onProjects }: { reviews: number; onProjects: () =
               </span>
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className='w-56' side='top'>
-            <DropdownMenuLabel>{memberName(me)}</DropdownMenuLabel>
-            <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>Settings</DropdownMenuItem>
+          {/* Layout from Joe's account menu sketch, minus the Display toggle (pending a decision
+              on whether it lives here or in Settings) */}
+          <DropdownMenuContent className='w-64' side='top'>
+            <DropdownMenuLabel className='flex flex-col gap-0.5 px-2 py-1.5 text-body-sm text-fg-primary'>
+              <span className='flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-secondary'>
+                <UsersThreeIcon />
+                Organization
+              </span>
+              <span className='ps-6 text-fg-secondary'>{organization}</span>
+            </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant='danger'>Sign out</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+              <GearSixIcon />
+              Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <SignOutIcon className='rtl:-scale-x-100' />
+              Log out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarFooter>

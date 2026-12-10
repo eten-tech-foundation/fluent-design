@@ -31,11 +31,11 @@ export interface SettingsUser {
   role: string;
 }
 
-type Section = 'profile' | 'display' | 'ai';
+type Section = 'profile' | 'browsing' | 'ai';
 
 const sections: { value: Section; label: string; icon: typeof UserIcon }[] = [
   { value: 'profile', label: 'Profile', icon: UserIcon },
-  { value: 'display', label: 'Display', icon: BookOpenTextIcon },
+  { value: 'browsing', label: 'Browsing', icon: BookOpenTextIcon },
   { value: 'ai', label: 'AI suggestions', icon: SparkleIcon },
 ];
 
@@ -125,47 +125,50 @@ function ProfileSection({
   );
 }
 
-// ── Display ──
+// ── Browsing ──
 
-type ScriptureDisplay = 'verse' | 'pericope' | 'chapter';
+/** How chapters appear when browsing a project's books. Drafting has its own toggle on the editor. */
+type ChapterView = 'standard' | 'pericope';
 
-const scriptureDisplays: { value: ScriptureDisplay; label: string; description: string }[] = [
-  { value: 'verse', label: 'Verse', description: 'Show one verse at a time.' },
+const chapterViews: { value: ChapterView; label: string; description: string }[] = [
+  {
+    value: 'standard',
+    label: 'Standard',
+    description: 'Show each chapter whole, without section breaks.',
+  },
   {
     value: 'pericope',
     label: 'Pericope',
-    description: 'Show a section of related verses together.',
+    description: 'Split each chapter by pericope.',
   },
-  // V1 has Verse and Pericope only; Chapter still needs a definition before it's ticketed.
-  { value: 'chapter', label: 'Chapter', description: 'Show the whole chapter at once.' },
 ];
 
-function DisplaySection({
-  display,
-  setDisplay,
+function BrowsingSection({
+  chapterView,
+  setChapterView,
 }: {
-  display: ScriptureDisplay;
-  setDisplay: (display: ScriptureDisplay) => void;
+  chapterView: ChapterView;
+  setChapterView: (view: ChapterView) => void;
 }) {
-  const current = scriptureDisplays.find(option => option.value === display)!;
+  const current = chapterViews.find(option => option.value === chapterView)!;
   return (
     <div className='flex flex-col gap-3'>
       <div className='flex flex-col gap-1.5'>
-        <span className='text-label' id='scripture-display-label'>
-          Scripture display
+        <span className='text-label' id='chapter-view-label'>
+          Chapter view
         </span>
         <span className='text-body-sm text-fg-secondary'>
-          How scripture appears while you draft and review.
+          How chapters appear when you browse a project&apos;s books.
         </span>
       </div>
       {/* The kit's segmented tabs: "two to four view modes of the same data" */}
       <Tabs
-        onValueChange={value => setDisplay(value as ScriptureDisplay)}
-        value={display}
+        onValueChange={value => setChapterView(value as ChapterView)}
+        value={chapterView}
         variant='segmented'
       >
-        <TabsList aria-labelledby='scripture-display-label'>
-          {scriptureDisplays.map(option => (
+        <TabsList aria-labelledby='chapter-view-label'>
+          {chapterViews.map(option => (
             <TabsTrigger key={option.value} value={option.value}>
               {option.label}
             </TabsTrigger>
@@ -254,7 +257,7 @@ export function SettingsDialog({
     lastName: user.lastName,
   });
   const [aiEnabled, setAiEnabled] = useState(true);
-  const [display, setDisplay] = useState<ScriptureDisplay>('verse');
+  const [chapterView, setChapterView] = useState<ChapterView>('standard');
   const current = sections.find(s => s.value === section)!;
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -304,8 +307,8 @@ export function SettingsDialog({
             <TabsContent value='profile'>
               <ProfileSection onSave={setProfile} saved={profile} user={user} />
             </TabsContent>
-            <TabsContent value='display'>
-              <DisplaySection display={display} setDisplay={setDisplay} />
+            <TabsContent value='browsing'>
+              <BrowsingSection chapterView={chapterView} setChapterView={setChapterView} />
             </TabsContent>
             <TabsContent value='ai'>
               <AiSection enabled={aiEnabled} setEnabled={setAiEnabled} />
