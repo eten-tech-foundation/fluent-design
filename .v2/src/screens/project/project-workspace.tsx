@@ -201,7 +201,6 @@ function AppSidebar({ reviews, onProjects }: { reviews: number; onProjects: () =
         displayName: self?.name ?? '',
         firstName: self?.name ?? '',
         lastName: 'Hart',
-        role: self ? roles[self.role] : '',
       }}
     />
     </>

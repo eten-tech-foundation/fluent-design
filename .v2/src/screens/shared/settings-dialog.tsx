@@ -28,7 +28,6 @@ export interface SettingsUser {
   displayName: string;
   firstName: string;
   lastName: string;
-  role: string;
 }
 
 type Section = 'profile' | 'browsing' | 'ai';
@@ -79,7 +78,7 @@ function ProfileSection({
         </Avatar>
         <div className='flex min-w-0 flex-col'>
           <span className='truncate text-label'>{saved.displayName}</span>
-          <span className='truncate text-body-sm text-fg-secondary'>{user.role}</span>
+          <span className='truncate text-body-sm text-fg-secondary'>{user.email}</span>
         </div>
       </div>
 
@@ -106,12 +105,6 @@ function ProfileSection({
           <Input autoComplete='family-name' onChange={set('lastName')} value={draft.lastName} />
         </Field>
       </div>
-
-      <Field>
-        <FieldLabel>Role</FieldLabel>
-        <Input disabled value={user.role} />
-        <FieldDescription>Set by your organization&apos;s administrator.</FieldDescription>
-      </Field>
 
       <div className='flex justify-end gap-2'>
         <Button disabled={!dirty} onClick={() => setDraft(saved)} type='button' variant='ghost'>
