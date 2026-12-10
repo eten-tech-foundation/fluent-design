@@ -407,7 +407,10 @@ export function ProjectWorkspace() {
                         value={tab}
                         onValueChange={value => openBook(value === OVERVIEW ? null : value)}
                       >
-                        <TabsList aria-label='Project' className='overflow-x-auto border-b-0'>
+                        <TabsList
+                          aria-label='Project'
+                          className='-mb-px overflow-x-auto overflow-y-hidden border-b-0 [&>[data-slot=tabs-trigger]]:mb-0'
+                        >
                           <TabsTrigger value={OVERVIEW}>Overview</TabsTrigger>
                           {(manyBooks ? (book ? [book] : []) : books).map(name => (
                             <TabsTrigger key={name} value={name}>
@@ -449,10 +452,8 @@ export function ProjectWorkspace() {
                     <ProjectOverview
                       chapters={chapters}
                       team={team}
-                      onAssign={setAssigning}
                       onBook={openBook}
                       onManageTeam={() => setTeamOpen(true)}
-                      onOpen={chapter => setOpenId(chapter.id)}
                     />
                   )}
                 </>
