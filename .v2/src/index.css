@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+@import './styles/fluent/fonts.css';
+@import './styles/fluent/primitives.css';
+@import './styles/fluent/brand.css';
+@import './styles/fluent/system.css';
+@import './styles/fluent/bindings.css';

@@ -1,3 +1,9 @@
 .DS_Store
 *.usfm
 nolang.zip
+
+# V2 mockup app build artifacts
+node_modules/
+dist/
+.v2/pnpm-workspace.yaml
+*.tsbuildinfo

@@ -1,0 +1,63 @@
+# Publishes the site to GitHub Pages:
+#   V1 (plain HTML mockups at the repo root) -> https://eten-tech-foundation.github.io/fluent-design/
+#   V2 (Vite + React app in .v2/)            -> https://eten-tech-foundation.github.io/fluent-design/v2/
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # V1: same Jekyll pass the old branch-based Pages build ran, so .md files still
+      # render as pages. Jekyll skips dot folders, so .v2/ and .github/ stay out.
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      # V2
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: .v2/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: .v2/pnpm-lock.yaml
+      - name: Build V2
+        working-directory: .v2
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Add V2 to the site
+        run: sudo cp -r .v2/dist ./_site/v2
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
