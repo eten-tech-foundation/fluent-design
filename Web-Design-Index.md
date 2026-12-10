@@ -24,7 +24,7 @@ Design reference files for the Fluent web application. Source: `eten-tech-founda
   - Add or update: `pnpm dlx shadcn@latest add @fluent/<name>` from `.v2/` (add `--overwrite` to pull a newer version)
 - **Screens:** `src/screens/<screen>/`, with fake data in a `data.ts` beside the screen; routes are registered in `src/main.tsx`
 - **Current screens:**
-  - `#/` Projects list, project overview, book tabs, team panel, assign and export dialogs (ported from the registry's project example)
+  - `#/` Projects list, project overview, book tabs, team panel, assign, export and New project dialogs (ported from the registry's project example)
   - `#/passage` Passage review with community notes (ported from the registry's passage example)
 - **Preview on the Mac:** `cd .v2 && pnpm install && pnpm dev`, then open http://localhost:5173/fluent-design/v2/
 - **Before pushing:** `pnpm build` in `.v2/` (it also typechecks); a broken V2 build stops V1 from publishing too

@@ -1,7 +1,4 @@
-import { PlusIcon } from '@phosphor-icons/react';
-
 import { Avatar, AvatarFallback, AvatarStack } from '@/components/fluent/avatar';
-import { Button } from '@/components/fluent/button';
 import { type Segment, SegmentedBar } from '@/components/fluent/segmented-bar';
 import { toast } from '@/components/fluent/toaster';
 
@@ -15,6 +12,7 @@ import {
   stageSegments,
   stageSummary,
 } from './data';
+import { NewProjectDialog } from './new-project-dialog';
 
 /** A rough bar for the projects that aren't built out: done, in checks, drafting, the rest. */
 function roughSegments(done: number, total: number): Segment[] {
@@ -93,10 +91,7 @@ export function ProjectsList({ chapters, onOpen }: { chapters: Chapter[]; onOpen
     <div className='flex flex-col gap-8'>
       <div className='flex items-center justify-between gap-4'>
         <h1 className='text-display'>Projects</h1>
-        <Button onClick={() => toast.info('Opens the existing Create Project dialog')} tone='neutral'>
-          <PlusIcon />
-          New project
-        </Button>
+        <NewProjectDialog />
       </div>
       <div className='overflow-x-auto'>
         <table className='w-full text-start text-body-sm'>
