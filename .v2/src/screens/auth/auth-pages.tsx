@@ -7,7 +7,7 @@ import {
   LinkBreakIcon,
 } from '@phosphor-icons/react';
 import * as React from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { FluentScope } from '@/lib/fluent/scope';
 import { Button } from '@/components/fluent/button';
@@ -32,12 +32,72 @@ function useView<T extends string>(fallback: T) {
   return [view, setView] as const;
 }
 
+// ── Preview Bar ──
+// Mock-only navigation to every auth view; not part of the design.
+
+const previewGroups: { page: string; links: { label: string; to: string }[] }[] = [
+  {
+    page: 'Sign in',
+    links: [
+      { label: 'Form', to: '/login' },
+      { label: 'Forgot', to: '/login?view=forgot' },
+      { label: 'Check email', to: '/login?view=check-email' },
+    ],
+  },
+  {
+    page: 'Reset',
+    links: [
+      { label: 'Form', to: '/reset-password' },
+      { label: 'Validating', to: '/reset-password?view=validating' },
+      { label: 'Expired', to: '/reset-password?view=expired' },
+      { label: 'Success', to: '/reset-password?view=success' },
+    ],
+  },
+  {
+    page: 'Invitation',
+    links: [
+      { label: 'Form', to: '/accept-invitation' },
+      { label: 'Expired', to: '/accept-invitation?view=expired' },
+      { label: 'Ready', to: '/accept-invitation?view=ready' },
+    ],
+  },
+];
+
+function PreviewBar() {
+  const { pathname, search } = useLocation();
+  const current = pathname + search;
+  return (
+    <nav
+      aria-label='Mock preview'
+      className='flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-dashed border-border-subtle bg-surface-sunken px-4 py-1.5 text-meta text-fg-secondary'
+    >
+      <span className='text-overline'>Preview</span>
+      {previewGroups.map(group => (
+        <span className='flex items-center gap-2' key={group.page}>
+          <span className='text-fg-primary'>{group.page}:</span>
+          {group.links.map(link => (
+            <Link
+              aria-current={current === link.to ? 'page' : undefined}
+              className='hover:text-fg-primary hover:underline aria-[current=page]:text-fg-primary aria-[current=page]:underline'
+              key={link.to}
+              to={link.to}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
 // ── Auth Layout ──
 
 function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <FluentScope data-mode='hardware'>
       <div className='flex min-h-dvh flex-col bg-bg-default text-fg-primary'>
+        <PreviewBar />
         {/* Room for the language dropdown a later ticket adds. */}
         <header aria-hidden className='h-16' />
         <main className='flex flex-1 items-start justify-center px-4 pb-16 sm:items-center'>
